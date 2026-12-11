@@ -29,8 +29,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.danielguillaumont.scout.R
 import io.github.danielguillaumont.scout.data.CheckEntity
+import io.github.danielguillaumont.scout.data.MyPerson
 import io.github.danielguillaumont.scout.engine.RedFlags
 import io.github.danielguillaumont.scout.engine.Verdict
+import io.github.danielguillaumont.scout.ui.components.LinkButton
 import io.github.danielguillaumont.scout.ui.components.PaperCard
 import io.github.danielguillaumont.scout.ui.components.PrimaryButton
 import io.github.danielguillaumont.scout.ui.components.ScoutScreen
@@ -54,6 +56,8 @@ fun HomeScreen(
     onSettings: () -> Unit,
     onScreenshot: () -> Unit,
     onQr: () -> Unit,
+    onEmergency: () -> Unit,
+    person: MyPerson? = null,
     extraActions: @Composable () -> Unit = {},
 ) {
     val simple = ScoutTheme.simple
@@ -83,11 +87,17 @@ fun HomeScreen(
             )
         }
         Spacer(Modifier.height(4.dp))
-        PrimaryButton(stringResource(R.string.action_paste_and_check), onPasteAndCheck, icon = Icons.Rounded.ContentPaste)
-        SecondaryButton(stringResource(R.string.action_check_something), onCheck, icon = Icons.Rounded.Edit)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SecondaryButton(stringResource(R.string.action_screenshot), onScreenshot, Modifier.weight(1f), icon = Icons.Rounded.Image)
-            SecondaryButton(stringResource(R.string.action_qr), onQr, Modifier.weight(1f), icon = Icons.Rounded.QrCodeScanner)
+        if (simple) {
+            // BRAND §8 Simple mode: one huge Check button and one Call button. Paste is built in.
+            PrimaryButton(stringResource(R.string.action_check_something), onPasteAndCheck, icon = Icons.Rounded.ContentPaste)
+            if (person != null) PersonButtons(person)
+        } else {
+            PrimaryButton(stringResource(R.string.action_paste_and_check), onPasteAndCheck, icon = Icons.Rounded.ContentPaste)
+            SecondaryButton(stringResource(R.string.action_check_something), onCheck, icon = Icons.Rounded.Edit)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SecondaryButton(stringResource(R.string.action_screenshot), onScreenshot, Modifier.weight(1f), icon = Icons.Rounded.Image)
+                SecondaryButton(stringResource(R.string.action_qr), onQr, Modifier.weight(1f), icon = Icons.Rounded.QrCodeScanner)
+            }
         }
         extraActions()
         if (!simple) {
@@ -101,6 +111,7 @@ fun HomeScreen(
                 recent.take(5).forEach { RecentRow(it, onClick = { onOpenCheck(it.id) }) }
             }
         }
+        LinkButton(stringResource(R.string.action_been_scammed), onEmergency, Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(24.dp))
     }
 }

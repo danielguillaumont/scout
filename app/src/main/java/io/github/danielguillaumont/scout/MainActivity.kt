@@ -28,15 +28,19 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.danielguillaumont.scout.data.CheckSource
+import io.github.danielguillaumont.scout.engine.Verdict
 import io.github.danielguillaumont.scout.scan.QrScanner
+import io.github.danielguillaumont.scout.ui.CheckState
 import io.github.danielguillaumont.scout.ui.ScoutViewModel
 import io.github.danielguillaumont.scout.ui.screens.CheckInputScreen
 import io.github.danielguillaumont.scout.ui.screens.DesignSystemScreen
+import io.github.danielguillaumont.scout.ui.screens.EmergencyScreen
 import io.github.danielguillaumont.scout.ui.screens.HomeScreen
 import io.github.danielguillaumont.scout.ui.screens.OnboardingScreen
 import io.github.danielguillaumont.scout.ui.screens.SAMPLE_SCAM
 import io.github.danielguillaumont.scout.ui.screens.SettingsScreen
 import io.github.danielguillaumont.scout.ui.screens.VerdictScreen
+import io.github.danielguillaumont.scout.ui.screens.WhatNowScreen
 import io.github.danielguillaumont.scout.ui.theme.ScoutTheme
 import io.github.danielguillaumont.scout.util.Clipboard
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +53,10 @@ object Routes {
     const val VERDICT = "verdict"
     const val SETTINGS = "settings"
     const val DESIGN = "design"
+    const val WHAT_NOW = "whatnow/{verdict}"
+    const val EMERGENCY = "emergency"
+
+    fun whatNow(verdict: Verdict) = "whatnow/${verdict.name}"
 }
 
 /** Something another app handed to Scout through the share sheet. */
@@ -197,6 +205,8 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onSettings = { nav.navigate(Routes.SETTINGS) },
                 onScreenshot = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 onQr = scanQr,
+                onEmergency = { nav.navigate(Routes.EMERGENCY) },
+                person = settings?.person,
             )
         }
         composable(Routes.CHECK) {
@@ -209,8 +219,44 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
             VerdictScreen(
                 state = check,
                 onBack = { nav.backHome(vm) },
-                onPrimary = { nav.backHome(vm) },
-                onStillOff = { nav.backHome(vm) },
+                onPrimary = { verdict ->
+                    if (verdict == Verdict.NO_RED_FLAGS) nav.backHome(vm) else nav.navigate(Routes.whatNow(verdict))
+                },
+                onStillOff = { nav.navigate(Routes.whatNow(Verdict.BE_CAREFUL)) },
+                person = settings?.person,
+            )
+        }
+        composable(Routes.WHAT_NOW) { entry ->
+            val s = settings ?: return@composable
+            val verdict = entry.arguments?.getString("verdict")?.let { v -> Verdict.entries.firstOrNull { it.name == v } } ?: Verdict.BE_CAREFUL
+            val message = (check as? CheckState.Done)?.takeIf { it.hasText && it.image == null }?.analysis?.input
+            WhatNowScreen(
+                verdict = verdict,
+                region = s.regionOrDefault,
+                done = s.stepsDone,
+                person = s.person,
+                message = message,
+                onBack = { nav.popBackStack() },
+                onRegion = { vm.setRegion(it) },
+                onToggle = { key, on -> vm.setStepDone(key, on) },
+                onEmergency = { nav.navigate(Routes.EMERGENCY) },
+                onAddPerson = { nav.navigate(Routes.SETTINGS) },
+                onDone = { nav.backHome(vm) },
+            )
+        }
+        composable(Routes.EMERGENCY) {
+            val s = settings ?: return@composable
+            EmergencyScreen(
+                region = s.regionOrDefault,
+                happened = s.happened,
+                done = s.stepsDone,
+                person = s.person,
+                onBack = { nav.popBackStack() },
+                onRegion = { vm.setRegion(it) },
+                onHappened = { vm.setHappened(it) },
+                onToggle = { key, on -> vm.setStepDone(key, on) },
+                onStartOver = { vm.resetHelp() },
+                onAddPerson = { nav.navigate(Routes.SETTINGS) },
             )
         }
         composable(Routes.SETTINGS) {

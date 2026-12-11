@@ -14,6 +14,8 @@ import io.github.danielguillaumont.scout.engine.Analysis
 import io.github.danielguillaumont.scout.engine.FlagHit
 import io.github.danielguillaumont.scout.engine.RedFlags
 import io.github.danielguillaumont.scout.engine.Verdict
+import io.github.danielguillaumont.scout.help.Happened
+import io.github.danielguillaumont.scout.help.Region
 import io.github.danielguillaumont.scout.scan.ImageScan
 import io.github.danielguillaumont.scout.scan.ImageScanner
 import io.github.danielguillaumont.scout.ui.theme.Motion
@@ -143,6 +145,14 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
     fun setSimpleMode(on: Boolean) = viewModelScope.launch { scout.settings.setSimpleMode(on) }
     fun setKeepText(on: Boolean) = viewModelScope.launch { scout.settings.setKeepText(on) }
     fun setBark(on: Boolean) = viewModelScope.launch { scout.settings.setBark(on) }
+    fun setRegion(region: Region) = viewModelScope.launch { scout.settings.setRegion(region) }
+
+    fun setHappened(happened: Set<Happened>) = viewModelScope.launch { scout.settings.setHappened(happened) }
+
+    fun setStepDone(key: String, done: Boolean) = viewModelScope.launch { scout.settings.setStepDone(key, done) }
+
+    fun resetHelp() = viewModelScope.launch { scout.settings.resetHelp() }
+
     fun setPerson(person: MyPerson?) = viewModelScope.launch { scout.settings.setPerson(person) }
 
     fun deleteAll() = viewModelScope.launch { lastDeleted = scout.checks.deleteAll() }

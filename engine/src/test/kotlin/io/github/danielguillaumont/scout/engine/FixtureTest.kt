@@ -30,6 +30,18 @@ class FixtureTest {
             setOf("PR04", "PY08")
         ),
         Case(
+            "Grandma its me, I lost my phone. This is my new number. I am in trouble and need \$900 in Apple gift cards today, please dont tell mom.",
+            LIKELY_SCAM,
+            setOf("PR04", "PR05", "PY01")
+        ),
+        // The "Hi Mum" scam opens with just a new number; the ask comes in a later text. Checking on the old number is right.
+        Case("Mom it's me, I got a new phone so save this number! See you Sunday for lunch.", BE_CAREFUL, setOf("PR04")),
+        Case(
+            "It's your grandson. I got a new phone, I'm in the hospital and need help with a bill. Please send money today.",
+            LIKELY_SCAM,
+            setOf("PR04")
+        ),
+        Case(
             "Canada Post: your package is on hold due to an unpaid customs fee of \$1.99. Pay now: canadapost-redeliver.top/pay",
             LIKELY_SCAM,
             setOf("PT03", "PY06", "PL01")
@@ -182,6 +194,7 @@ class FixtureTest {
         ),
         Case("Your Amazon order #112-4432 has shipped and will arrive Tuesday. Track it at https://www.amazon.ca/orders", NO_RED_FLAGS),
         Case("Hey are we still on for dinner at 7? I'll bring dessert.", NO_RED_FLAGS),
+        Case("Grandma it's me! Thanks for the birthday card, love you.", NO_RED_FLAGS),
         Case("Reminder: your dentist appointment is tomorrow at 2:30 pm. Reply C to confirm.", NO_RED_FLAGS),
         Case(
             "RBC: You've received an Interac e-Transfer from JANE DOE for \$40.00 and it has been deposited into your account.",

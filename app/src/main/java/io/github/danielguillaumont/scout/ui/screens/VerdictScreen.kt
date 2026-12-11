@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.danielguillaumont.scout.R
+import io.github.danielguillaumont.scout.data.MyPerson
 import io.github.danielguillaumont.scout.engine.Analysis
 import io.github.danielguillaumont.scout.engine.FlagHit
 import io.github.danielguillaumont.scout.engine.LinkReport
@@ -78,11 +79,12 @@ fun VerdictScreen(
     onBack: () -> Unit,
     onPrimary: (Verdict) -> Unit,
     onStillOff: () -> Unit,
+    person: MyPerson? = null,
     footer: @Composable () -> Unit = {},
 ) {
     when (state) {
         is CheckState.Sniffing, CheckState.Idle -> SniffingView(onBack)
-        is CheckState.Done -> VerdictView(state, onBack, onPrimary, onStillOff, footer)
+        is CheckState.Done -> VerdictView(state, onBack, onPrimary, onStillOff, person, footer)
         is CheckState.Failed -> FailedView(state, onBack)
     }
 }
@@ -138,6 +140,7 @@ private fun VerdictView(
     onBack: () -> Unit,
     onPrimary: (Verdict) -> Unit,
     onStillOff: () -> Unit,
+    person: MyPerson?,
     footer: @Composable () -> Unit,
 ) {
     val a = state.analysis
@@ -194,6 +197,9 @@ private fun VerdictView(
         } else {
             Text(stringResource(R.string.verdict_no_flags_detail), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
         }
+
+        // BRAND §9: the main action, then "Call my person", for anything that isn't clear.
+        if (person != null && a.verdict != Verdict.NO_RED_FLAGS) PersonButtons(person)
 
         state.image?.let { scan ->
             SectionTitle(stringResource(R.string.verdict_the_screenshot))
