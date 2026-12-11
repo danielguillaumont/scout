@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -8,6 +9,24 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+/**
+ * Release signing comes from environment variables (CI) or a git-ignored keystore.properties
+ * (a developer's machine). With neither, release builds are unsigned: fine for checking that R8
+ * works, not for installing. See docs/RELEASING.md.
+ */
+val signing: Map<String, String>? = run {
+    val file = rootProject.file("keystore.properties")
+    val props = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
+    fun pick(env: String, prop: String) = System.getenv(env)?.takeIf { it.isNotBlank() } ?: props.getProperty(prop)
+    val values = mapOf(
+        "storeFile" to pick("SCOUT_KEYSTORE", "storeFile"),
+        "storePassword" to pick("SCOUT_KEYSTORE_PASSWORD", "storePassword"),
+        "keyAlias" to pick("SCOUT_KEY_ALIAS", "keyAlias"),
+        "keyPassword" to pick("SCOUT_KEY_PASSWORD", "keyPassword"),
+    )
+    if (values.values.all { it != null }) values.mapValues { it.value!! } else null
+}
+
 android {
     namespace = "io.github.danielguillaumont.scout"
     compileSdk = 36
@@ -16,9 +35,20 @@ android {
         applicationId = "io.github.danielguillaumont.scout"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 9
+        versionName = "0.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (signing != null) {
+            create("release") {
+                storeFile = rootProject.file(signing.getValue("storeFile"))
+                storePassword = signing.getValue("storePassword")
+                keyAlias = signing.getValue("keyAlias")
+                keyPassword = signing.getValue("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -31,6 +61,7 @@ android {
             buildConfigField("String", "KENNEL_URL", "\"\"")
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

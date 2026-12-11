@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to Scout. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.9.0] - 2026-12-11
+
+First public pre-release.
+
+### Check anything
+- Share a text, email or link to Scout, paste it, type it, pick a screenshot or scan a QR code.
+- Three plain answers: **Likely scam**, **Be careful** or **No red flags found**, with Scout the
+  dog's reaction, the red flags highlighted in the message and a "How Scout knows" panel.
+- 52 red flags in four groups (pressure, pretending, payment, phony links), built and tested on
+  hand-written fixtures for Canada and the US.
+- Link check on the phone: look-alike names, disguised letters, brand names in the wrong place,
+  unusual web endings, shorteners.
+- Optional link following through Scout's own server (`kennel`), which opens the link so you
+  don't have to, with SSRF protection. Off in release builds until it's hosted.
+
+### What to do next
+- Step-by-step help for Canada and the US: who to call, how to report, how to lock a card.
+- "My person": one tap to call or text someone you trust.
+- Simple mode with big buttons and fewer choices. Read it to me.
+
+### Practise
+- The Daily Walk: five practice messages a day, Biscuits, streaks and Scout's Field Guide.
+
+### On Watch (opt-in)
+- Checks new messages from the apps you pick as they arrive, on the phone, and warns you without
+  showing the message. Uses notification access, not SMS or Accessibility.
+
+### Privacy
+- "What leaves your phone" screen and a public [privacy policy](PRIVACY.md). No ads, no tracking,
+  no accounts.
+- Quick Settings tile: copy a message, swipe down, tap **Check with Scout**.
+
+### Detection
+- 8 more scam types caught in the December coverage batch: tolls, job tasks, crypto doubling,
+  call-back refunds, Interac look-alikes, fake tech support, government threats and advance fees.
+
+[Unreleased]: https://github.com/danielguillaumont/scout/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/danielguillaumont/scout/releases/tag/v0.9.0
