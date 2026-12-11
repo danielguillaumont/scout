@@ -17,3 +17,4 @@ __pycache__/
 /training/.cache/
 /screenshots-tmp/
 /keystore.properties
+/training/out/
