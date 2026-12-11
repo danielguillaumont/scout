@@ -1,0 +1,16 @@
+{
+  "note": "Public datasets the pipeline can use. fetch.py downloads them only with --yes. Raw files stay in training/data/raw (git-ignored).",
+  "sources": [
+    {
+      "id": "uci-sms",
+      "name": "SMS Spam Collection (UCI Machine Learning Repository)",
+      "url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+      "licence": "CC BY 4.0",
+      "cite": "Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection. UCI Machine Learning Repository. https://doi.org/10.24432/C5CC84",
+      "approx_size": "about 200 KB",
+      "format": "tsv-ham-spam",
+      "file": "SMSSpamCollection",
+      "caveat": "Collected around 2011, mostly UK. 'Spam' includes marketing, not only scams, and few messages have links."
+    }
+  ]
+}
