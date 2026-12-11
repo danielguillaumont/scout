@@ -129,7 +129,7 @@
     <string name="settings_person_name">Name</string>
     <string name="settings_person_phone">Phone number</string>
     <string name="settings_privacy">Your data</string>
-    <string name="settings_privacy_body">Scout checks messages on your phone. Nothing is sent anywhere, and nothing is backed up.</string>
+    <string name="settings_privacy_body">Scout checks messages on your phone. Your messages are never sent anywhere or backed up.</string>
     <string name="settings_delete_title">Delete everything?</string>
     <string name="settings_delete_body">This deletes all your past checks from this phone.</string>
     <string name="settings_about">About</string>
@@ -378,4 +378,30 @@
     <string name="watch_alert_body_from">From %1$s: %2$s. Tap to see why.</string>
     <string name="watch_alert_body">%1$s. Tap to see why.</string>
     <string name="watch_alert_no_flags">Some red flags</string>
+
+    <!-- F11: What leaves your phone -->
+    <string name="privacy_title">What leaves your phone</string>
+    <string name="privacy_intro">Here is everything Scout keeps and everything it sends. Short answer: your messages stay with you.</string>
+    <string name="privacy_never">Never</string>
+    <string name="privacy_only_link">Only the link</string>
+    <string name="privacy_stays">Stays here</string>
+    <string name="privacy_your_phone">Your phone</string>
+    <string name="privacy_not_yet">Not yet</string>
+    <string name="privacy_messages">Your messages</string>
+    <string name="privacy_messages_body">Scout checks them on your phone. That goes for On Watch too.</string>
+    <string name="privacy_links">Links</string>
+    <string name="privacy_links_on">When a message has a link, Scout sends just the link to its server. The server opens it for you and forgets it within a day.</string>
+    <string name="privacy_links_off">You turned this off. Scout checks links on your phone only.</string>
+    <string name="privacy_links_none">This version has no server. Scout checks links on your phone only.</string>
+    <string name="privacy_pictures">Screenshots and QR codes</string>
+    <string name="privacy_pictures_body">Read on your phone by Google\'s ML Kit. ML Kit may send Google basic stats about how the reader runs. It never sends your pictures or what they say.</string>
+    <string name="privacy_history">History</string>
+    <string name="privacy_history_body">Keeps the answer and the red flags, not the message. It is not backed up.</string>
+    <string name="privacy_history_text">You chose to keep the message too. It stays on this phone and is not backed up.</string>
+    <string name="privacy_voice">Read it to me</string>
+    <string name="privacy_voice_body">Uses your phone\'s own reading voice.</string>
+    <string name="privacy_later">Coming later</string>
+    <string name="privacy_later_body">Family alerts are on the way. Only your family will be able to read them. They will never show the message.</string>
+    <string name="privacy_no_tracking">No ads. No tracking. No accounts.</string>
+    <string name="privacy_policy">Read the full privacy policy</string>
 </resources>
