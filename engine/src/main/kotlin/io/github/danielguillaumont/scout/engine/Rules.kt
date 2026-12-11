@@ -77,8 +77,13 @@ object Rules {
             """\b(new (number|phone|mobile)|my (old )?phone (broke|is broken|died|fell|is (damaged|lost))|lost my phone|(dropped|broke) my phone|this is my new|save (this|my new) number|text me (on|at) this number)\b"""
         )
     private val familyAddress =
-        rx("""\b(hi|hey|hello|hiya)\s+(mum|mom|mam|ma|dad|mummy|mommy|daddy|grandma|grandpa|nana|granny|gran)\b|\b(mum|mom|dad),""")
-    private val helpAsk = rx("""\b(help|favou?r|bill|pay|money|transfer|urgent|need (some|a))\b""")
+        rx(
+            """\b(hi|hey|hello|hiya)\s+(mum|mom|mam|ma|dad|mummy|mommy|daddy|grandma|grandpa|nana|granny|gran)\b|\b(mum|mom|dad),""" +
+                """|\b(mum|mom|mam|dad|grandma|grandpa|nana|granny|gran|auntie|aunt|uncle)\W+(it'?s|its) me\b""" +
+                """|\bit'?s (me,? )?your (son|daughter|grandson|granddaughter|kid|child|nephew|niece)\b""",
+        )
+    private val helpAsk =
+        rx("""\b(help|favou?r|bill|pay|money|transfer|urgent|need (some|a)|need \$?\d|in trouble|emergency|gift ?cards?|bail|lawyer|hospital)\b""")
     private val pr04 = Rule { ctx ->
         val nn = ctx.find(newNumber)
         if (nn.isEmpty()) return@Rule null
