@@ -160,6 +160,7 @@ fun PersonEditor(person: MyPerson?, onSave: (MyPerson?) -> Unit) {
 @Composable
 private fun QuickTileCard() {
     val context = LocalContext.current
+    val tileLabel = stringResource(R.string.tile_label)
     PaperCard {
         Text(stringResource(R.string.settings_tile), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.settings_tile_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -168,7 +169,7 @@ private fun QuickTileCard() {
                 val sbm = context.getSystemService(StatusBarManager::class.java)
                 sbm?.requestAddTileService(
                     ComponentName(context, CheckTileService::class.java),
-                    context.getString(R.string.tile_label),
+                    tileLabel,
                     Icon.createWithResource(context, R.drawable.ic_stat_paw),
                     context.mainExecutor,
                 ) { }
