@@ -38,7 +38,7 @@ object LinkAnalyzer {
         "secure", "security", "login", "logon", "signin", "verify", "verification", "account", "update", "support",
         "help", "service", "auth", "confirm", "billing", "pay", "payment", "refund", "alert", "online", "web", "recover",
         "unlock", "deliver", "redeliver", "track", "parcel", "package", "wallet", "id", "renew", "claim", "reward",
-        "bonus", "gift", "check", "notice", "case", "tax", "my", "portal", "access", "info", "center", "centre", "team",
+        "bonus", "gift", "free", "prize", "winner", "giveaway", "promo", "robux", "vbucks", "airdrop", "check", "notice", "case", "tax", "my", "portal", "access", "info", "center", "centre", "team",
     )
 
     fun analyze(link: ExtractedLink): LinkReport {
@@ -164,7 +164,11 @@ object LinkAnalyzer {
                 // Typo or disguised spelling of the whole label: paypa1, arnazon, g00gle.
                 if (k.length >= 5 && label != k) {
                     val labelNoDash = skeletonLabel.replace("-", "")
-                    if (labelNoDash == k || (k.length >= 5 && levenshtein(labelNoDash, k) == 1 && labelNoDash.length >= 5)) {
+                    // One letter added or dropped at the very start is usually a different word, not a typo:
+                    // hicloud (Huawei) vs icloud, mobile vs tmobile. Typosquats change the middle or swap letters.
+                    val startEdit = labelNoDash.length != k.length && (labelNoDash.endsWith(k) || k.endsWith(labelNoDash))
+                    val typoOk = kw !in Brands.everydayWords && !startEdit
+                    if (labelNoDash == k || (typoOk && levenshtein(labelNoDash, k) == 1 && labelNoDash.length >= 5)) {
                         return brand
                     }
                 }

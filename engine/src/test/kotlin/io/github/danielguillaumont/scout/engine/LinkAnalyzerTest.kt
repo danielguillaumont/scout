@@ -97,4 +97,29 @@ class LinkAnalyzerTest {
         assertTrue(lookalike != null && "usps.com" in lookalike, "PL01 evidence: $lookalike")
         assertTrue(tld != null && ".top" in tld, "PL06 evidence: $tld")
     }
+
+    @Test
+    fun `new brands are caught and their real sites are not`() {
+        assertTrue("PL01" in report("wealthsimple-verify.com").flagIds)
+        assertTrue("PL01" in report("roblox-free-robux.xyz").flagIds)
+        assertTrue("PL01" in report("netfllx.com").flagIds)
+        assertTrue("PL01" in report("aircanada-refund.top").flagIds)
+        assertFalse("PL01" in report("wealthsimple.com").flagIds)
+        assertFalse("PL01" in report("brave.com").flagIds)
+        assertFalse("PL01" in report("hicloud.com").flagIds)
+        assertFalse("PL01" in report("mobile.de").flagIds)
+    }
+
+    @Test
+    fun `naming a brand and linking to its look-alike is a likely scam`() {
+        val a = ScoutEngine().analyze("Wealthsimple: unusual sign-in detected. Verify your account now: https://login.wealthsimple-verify.com/secure")
+        assertEquals(Verdict.LIKELY_SCAM, a.verdict, "flags=${a.flagIds}")
+        assertTrue(a.overrideReason!!.contains("Wealthsimple"))
+    }
+
+    @Test
+    fun `naming a brand and linking to its real site is fine`() {
+        val a = ScoutEngine().analyze("Your Wealthsimple statement is ready at https://wealthsimple.com")
+        assertEquals(null, a.overrideReason)
+    }
 }

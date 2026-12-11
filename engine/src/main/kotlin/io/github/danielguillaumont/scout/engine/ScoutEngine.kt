@@ -1,5 +1,6 @@
 package io.github.danielguillaumont.scout.engine
 
+import io.github.danielguillaumont.scout.engine.links.Brands
 import io.github.danielguillaumont.scout.engine.links.LinkAnalyzer
 
 /**
@@ -13,9 +14,12 @@ class ScoutEngine(
         val text = if (input.length > MAX_CHARS) input.take(MAX_CHARS / 2) + "\n" + input.takeLast(MAX_CHARS / 2) else input
         val normalized = Normalizer.normalize(text)
         val links = Extractors.links(text).map(LinkAnalyzer::analyze)
+        // Text rules read the words around links, not the links themselves: "ssa.gov" or "anydesk.com"
+        // in a real link is not pretending. Links are judged by LinkAnalyzer. Blanking keeps offsets.
+        val ruleText = Normalizer.normalize(blankLinks(text, links))
         val ctx = RuleContext(
             original = text,
-            normalized = normalized,
+            normalized = ruleText,
             links = links,
             phones = Extractors.phones(text),
             money = Extractors.money(text),
@@ -47,7 +51,7 @@ class ScoutEngine(
         val hitList = hits.values.toList()
         val z = scorer.logit(hitList, ctx)
         val score = Verdicts.sigmoid(z)
-        val overrideReason = Verdicts.override(hits.keys)
+        val overrideReason = Verdicts.override(hits.keys) ?: brandMismatch(ruleText.text, links)
 
         val verdict = when {
             overrideReason != null -> Verdict.LIKELY_SCAM
@@ -85,6 +89,31 @@ class ScoutEngine(
             }
         }
         return out
+    }
+
+    /**
+     * The words say "this is Wealthsimple" and the link pretends to be Wealthsimple but isn't on
+     * its website. That is the core of almost every phishing text, so it is always a likely scam.
+     */
+    private fun brandMismatch(words: String, links: List<LinkReport>): String? {
+        val lower = words.lowercase()
+        for (link in links) {
+            val brand = Brands.all.firstOrNull { it.name == link.imitatedBrand } ?: continue
+            val names = (brand.keywords + brand.name.lowercase()).filter { it.length >= 3 }
+            if (names.any { Regex("""\b${Regex.escape(it)}\b""").containsMatchIn(lower) }) {
+                return "The message says it's from ${brand.name}, but the link isn't ${brand.name}'s website."
+            }
+        }
+        return null
+    }
+
+    private fun blankLinks(text: String, links: List<LinkReport>): String {
+        if (links.isEmpty()) return text
+        val chars = text.toCharArray()
+        for (l in links) {
+            for (i in l.span.start until minOf(l.span.end, chars.size)) chars[i] = ' '
+        }
+        return String(chars)
     }
 
     companion object {

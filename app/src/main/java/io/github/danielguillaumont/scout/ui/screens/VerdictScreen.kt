@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -152,11 +153,21 @@ private fun VerdictView(
             VerdictCard(a.verdict, a.hits.size, Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
         }
 
+        a.overrideReason?.let {
+            Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+        }
+
         if (a.hits.isNotEmpty()) {
             SectionTitle(stringResource(R.string.verdict_red_flags))
             a.hits.forEachIndexed { i, hit -> FlagCard(hit, i, shown, reduce) }
         } else {
             Text(stringResource(R.string.verdict_no_flags_detail), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
+        }
+
+        if (a.links.isNotEmpty()) {
+            SectionTitle(pluralStringResource(R.plurals.verdict_the_link, a.links.size))
+            val shown = a.hits.mapNotNull { it.evidence }.toSet()
+            a.links.take(3).forEach { LinkPanel(it, shown) }
         }
 
         if (state.hasText && a.input.isNotBlank()) {
@@ -236,7 +247,6 @@ private fun HowScoutKnows(a: Analysis) {
         }
         if (open) {
             KnowsRow(stringResource(R.string.knows_score), "${(a.score * 100).roundToInt()} / 100")
-            a.overrideReason?.let { KnowsRow(stringResource(R.string.knows_reason), it) }
             Text(stringResource(R.string.knows_links), style = MaterialTheme.typography.labelLarge)
             if (a.links.isEmpty()) {
                 Text(stringResource(R.string.knows_no_links), style = MaterialTheme.typography.bodyMedium)
@@ -287,4 +297,40 @@ private fun spokenSummary(a: Analysis): String {
     }
     val flags = a.hits.take(4).joinToString(" ") { "${it.flag.title}. ${it.flag.why}" }
     return "$word. $flavour $flags"
+}
+
+/**
+ * Where a link really goes. The registrable domain is the part someone actually bought, so it is
+ * shown big; everything before it can be made up. Links are never clickable here.
+ */
+@Composable
+fun LinkPanel(link: LinkReport, alreadyShown: Set<String> = emptySet()) {
+    val flagged = link.flagIds.isNotEmpty()
+    val c = ScoutTheme.colors
+    val border = if (flagged) c.scamFill else MaterialTheme.colorScheme.outline
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .border(if (flagged) 2.dp else 1.dp, border, RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(stringResource(R.string.link_goes_to), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            link.registrableDomain.ifBlank { link.host },
+            style = MonoStyle.copy(fontWeight = FontWeight.SemiBold, fontSize = MaterialTheme.typography.titleLarge.fontSize),
+            color = if (flagged) c.scamText else MaterialTheme.colorScheme.onSurface,
+        )
+        Text(link.url, style = MonoStyle.copy(fontSize = MaterialTheme.typography.bodySmall.fontSize), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
+        link.notes.filter { it !in alreadyShown }.forEach { note ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("•", style = MaterialTheme.typography.bodyMedium)
+                Text(note, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (flagged) {
+            Text(stringResource(R.string.link_dont_open), style = MaterialTheme.typography.labelLarge, color = c.scamText)
+        }
+    }
 }
