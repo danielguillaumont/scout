@@ -30,7 +30,7 @@ object Extractors {
 
     /** Bare-domain matches must end in a real-looking TLD, to avoid "e.g" or "a.m". */
     private val bareTldAllow = Regex("""\.(?:[a-z]{2,24}|xn--[a-z0-9\-]+)(?:/|$)""", RegexOption.IGNORE_CASE)
-    private val notTlds = setOf("m", "g", "e", "i", "am", "pm", "jpg", "png", "gif", "pdf", "txt", "doc", "etc", "co", "ie", "eg")
+    private val notTlds = setOf("m", "g", "e", "i", "am", "pm", "jpg", "jpeg", "png", "gif", "pdf", "txt", "doc", "docx", "xls", "xlsx", "apk", "exe", "msi", "dmg", "etc", "co", "ie", "eg")
 
     private val trailingJunk = charArrayOf('.', ',', ';', ':', '!', '?', ')', ']', '}', '\'', '"', '>')
 

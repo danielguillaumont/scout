@@ -156,8 +156,9 @@ object Rules {
         rx("""\b(canada post|postes canada|usps|ups|fedex|dhl|purolator|royal mail|parcel|package|shipment|courier|delivery)\b""")
     private val pt03 = whenAlso(courier) {
         it.has(rx("""\b(held|on hold|unable to deliver|could not be delivered|failed delivery|delivery (failed|attempt)|missed delivery|redeliver\w*|re-?schedule|address (is )?(incomplete|incorrect|invalid|unclear)|customs|fee|pay|update (your )?(address|details))\b""")) &&
-            (it.hasLink || it.has(payVerb))
+            (it.hasLink || it.has(payVerb) || it.has(installApp))
     }
+    private val installApp = rx("""\b((download|install) (this|the|our|an?) [\w ]{0,20}\b(app|apk|application)|\.apk\b)""")
     private val tech =
         rx(
             """\b(microsoft|windows|apple (support|care|id)|icloud|google|norton|mcafee|geek squad|tech(nical)? support|help ?desk|it department|antivirus)\b"""
