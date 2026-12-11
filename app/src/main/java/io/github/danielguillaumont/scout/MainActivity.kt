@@ -5,8 +5,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,6 +28,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.danielguillaumont.scout.data.CheckSource
+import io.github.danielguillaumont.scout.scan.QrScanner
 import io.github.danielguillaumont.scout.ui.ScoutViewModel
 import io.github.danielguillaumont.scout.ui.screens.CheckInputScreen
 import io.github.danielguillaumont.scout.ui.screens.DesignSystemScreen
@@ -35,6 +40,7 @@ import io.github.danielguillaumont.scout.ui.screens.VerdictScreen
 import io.github.danielguillaumont.scout.ui.theme.ScoutTheme
 import io.github.danielguillaumont.scout.util.Clipboard
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 object Routes {
     const val ONBOARDING = "onboarding"
@@ -122,11 +128,35 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 incoming.value = null
             }
             is Incoming.Image -> {
-                // Screenshot reading arrives in M4; until then, open the check screen.
-                nav.navigate(Routes.CHECK) { launchSingleTop = true }
+                vm.checkImage(s.uri)
+                nav.navigate(Routes.VERDICT) { launchSingleTop = true }
                 incoming.value = null
             }
             null -> Unit
+        }
+    }
+
+    val scope = rememberCoroutineScope()
+    // The system photo picker: no storage permission, the user picks one picture.
+    val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            vm.checkImage(uri)
+            nav.navigate(Routes.VERDICT) { launchSingleTop = true }
+        }
+    }
+    val scanQr: () -> Unit = {
+        scope.launch {
+            when (val r = QrScanner.scan(context)) {
+                is QrScanner.Result.Found -> {
+                    vm.checkQr(r.value)
+                    nav.navigate(Routes.VERDICT) { launchSingleTop = true }
+                }
+                is QrScanner.Result.Failed -> {
+                    vm.fail(R.string.qr_failed)
+                    nav.navigate(Routes.VERDICT) { launchSingleTop = true }
+                }
+                QrScanner.Result.Cancelled -> Unit
+            }
         }
     }
 
@@ -165,6 +195,8 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                     nav.navigate(Routes.VERDICT)
                 },
                 onSettings = { nav.navigate(Routes.SETTINGS) },
+                onScreenshot = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onQr = scanQr,
             )
         }
         composable(Routes.CHECK) {

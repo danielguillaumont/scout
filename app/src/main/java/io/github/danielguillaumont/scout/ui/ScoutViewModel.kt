@@ -1,8 +1,10 @@
 package io.github.danielguillaumont.scout.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.danielguillaumont.scout.R
 import io.github.danielguillaumont.scout.ScoutApp
 import io.github.danielguillaumont.scout.data.CheckEntity
 import io.github.danielguillaumont.scout.data.CheckSource
@@ -12,6 +14,8 @@ import io.github.danielguillaumont.scout.engine.Analysis
 import io.github.danielguillaumont.scout.engine.FlagHit
 import io.github.danielguillaumont.scout.engine.RedFlags
 import io.github.danielguillaumont.scout.engine.Verdict
+import io.github.danielguillaumont.scout.scan.ImageScan
+import io.github.danielguillaumont.scout.scan.ImageScanner
 import io.github.danielguillaumont.scout.ui.theme.Motion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -32,7 +36,14 @@ sealed interface CheckState {
         val source: CheckSource,
         /** False when opened from history and the text wasn't kept. */
         val hasText: Boolean = true,
+        /** The picture the text came from, for screenshots and gallery QR codes. */
+        val image: ImageScan? = null,
+        /** The raw value of a scanned QR code. */
+        val qr: String? = null,
     ) : CheckState
+
+    /** Scout couldn't read the input. [messageRes] says why in plain words. */
+    data class Failed(val messageRes: Int) : CheckState
 }
 
 class ScoutViewModel(app: Application) : AndroidViewModel(app) {
@@ -62,6 +73,42 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
             if (elapsed < Motion.SNIFF_MIN_MS) delay(Motion.SNIFF_MIN_MS - elapsed)
             _check.value = CheckState.Done(analysis, source)
         }
+    }
+
+    /** A screenshot or photo: read it on the phone, then check what it says. */
+    fun checkImage(uri: Uri, source: CheckSource = CheckSource.SCREENSHOT) {
+        _check.value = CheckState.Sniffing(source)
+        viewModelScope.launch {
+            val started = System.currentTimeMillis()
+            val scan = runCatching { ImageScanner.scan(getApplication(), uri) }.getOrNull()
+            if (scan == null || scan.isEmpty) {
+                _check.value = CheckState.Failed(if (scan == null) R.string.image_failed else R.string.image_no_text)
+                return@launch
+            }
+            val analysis = withContext(Dispatchers.Default) { scout.engine.analyze(scan.text) }
+            val keep = scout.settings.settings.first().keepText
+            val actualSource = if (scan.qrValues.isNotEmpty() && scan.lines.isEmpty()) CheckSource.QR else source
+            scout.checks.save(analysis, actualSource, keep)
+            val elapsed = System.currentTimeMillis() - started
+            if (elapsed < Motion.SNIFF_MIN_MS) delay(Motion.SNIFF_MIN_MS - elapsed)
+            _check.value = CheckState.Done(analysis, actualSource, image = scan, qr = scan.qrValues.firstOrNull())
+        }
+    }
+
+    /** A QR code from the camera scanner. Checked like a message; never opened automatically. */
+    fun checkQr(value: String) {
+        _check.value = CheckState.Sniffing(CheckSource.QR)
+        viewModelScope.launch {
+            val analysis = withContext(Dispatchers.Default) { scout.engine.analyze(value) }
+            val keep = scout.settings.settings.first().keepText
+            scout.checks.save(analysis, CheckSource.QR, keep)
+            delay(Motion.SNIFF_MIN_MS)
+            _check.value = CheckState.Done(analysis, CheckSource.QR, qr = value)
+        }
+    }
+
+    fun fail(messageRes: Int) {
+        _check.value = CheckState.Failed(messageRes)
     }
 
     fun openFromHistory(id: Long) {

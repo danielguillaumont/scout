@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +52,8 @@ fun HomeScreen(
     onPasteAndCheck: () -> Unit,
     onOpenCheck: (Long) -> Unit,
     onSettings: () -> Unit,
+    onScreenshot: () -> Unit,
+    onQr: () -> Unit,
     extraActions: @Composable () -> Unit = {},
 ) {
     val simple = ScoutTheme.simple
@@ -81,6 +85,10 @@ fun HomeScreen(
         Spacer(Modifier.height(4.dp))
         PrimaryButton(stringResource(R.string.action_paste_and_check), onPasteAndCheck, icon = Icons.Rounded.ContentPaste)
         SecondaryButton(stringResource(R.string.action_check_something), onCheck, icon = Icons.Rounded.Edit)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SecondaryButton(stringResource(R.string.action_screenshot), onScreenshot, Modifier.weight(1f), icon = Icons.Rounded.Image)
+            SecondaryButton(stringResource(R.string.action_qr), onQr, Modifier.weight(1f), icon = Icons.Rounded.QrCodeScanner)
+        }
         extraActions()
         if (!simple) {
             SectionTitle(stringResource(R.string.home_recent))
