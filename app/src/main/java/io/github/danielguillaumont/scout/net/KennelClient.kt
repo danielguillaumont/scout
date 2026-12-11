@@ -1,0 +1,58 @@
+package io.github.danielguillaumont.scout.net
+
+import io.github.danielguillaumont.scout.engine.ServerReport
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * Asks `kennel` to follow a link (F7). Only the link is sent, never the message. The token is
+ * random, lives only in memory and changes every day, so the server can rate-limit without
+ * knowing who anyone is.
+ */
+class KennelClient(private val baseUrl: String) {
+    val enabled: Boolean get() = baseUrl.isNotBlank()
+
+    @Serializable
+    private data class Body(val url: String)
+
+    private val json = Json { ignoreUnknownKeys = true }
+    private var token = UUID.randomUUID().toString()
+    private var tokenDay = day()
+
+    suspend fun inspect(url: String): ServerReport? = withContext(Dispatchers.IO) {
+        if (!enabled) return@withContext null
+        runCatching {
+            val conn = URL("$baseUrl/v1/inspect").openConnection() as HttpURLConnection
+            try {
+                conn.connectTimeout = 3_000
+                conn.readTimeout = 7_000
+                conn.requestMethod = "POST"
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", "application/json")
+                conn.setRequestProperty("X-Scout-Token", currentToken())
+                conn.outputStream.use { it.write(json.encodeToString(Body.serializer(), Body(url)).toByteArray()) }
+                if (conn.responseCode != 200) return@runCatching null
+                val text = conn.inputStream.bufferedReader().use { it.readText() }
+                json.decodeFromString(ServerReport.serializer(), text).copy(url = url)
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrNull()
+    }
+
+    @Synchronized
+    private fun currentToken(): String {
+        if (day() != tokenDay) {
+            token = UUID.randomUUID().toString()
+            tokenDay = day()
+        }
+        return token
+    }
+
+    private fun day() = System.currentTimeMillis() / 86_400_000L
+}

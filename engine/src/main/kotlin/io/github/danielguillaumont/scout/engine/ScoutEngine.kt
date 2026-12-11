@@ -10,7 +10,11 @@ import io.github.danielguillaumont.scout.engine.links.LinkAnalyzer
 class ScoutEngine(
     private val scorer: Scorer = HeuristicScorer(),
 ) {
-    fun analyze(input: String): Analysis {
+    /**
+     * @param server reports from `kennel` for links in this text (F7). Their findings are added
+     *   as red flags on the link they belong to, before scoring.
+     */
+    fun analyze(input: String, server: List<ServerReport> = emptyList()): Analysis {
         val text = if (input.length > MAX_CHARS) input.take(MAX_CHARS / 2) + "\n" + input.takeLast(MAX_CHARS / 2) else input
         val normalized = Normalizer.normalize(text)
         val links = Extractors.links(text).map(LinkAnalyzer::analyze)
@@ -38,6 +42,14 @@ class ScoutEngine(
                 val spans = (existing?.spans ?: emptyList()) + link.span
                 val evidence = existing?.evidence ?: link.evidence[id]
                 hits[id] = FlagHit(RedFlags[id], mergeSpans(spans), evidence)
+            }
+        }
+
+        for (report in server) {
+            val link = links.firstOrNull { it.url == report.url } ?: continue
+            for ((id, evidence) in ServerFlags.of(report)) {
+                val existing = hits[id]
+                hits[id] = FlagHit(RedFlags[id], mergeSpans((existing?.spans ?: emptyList()) + link.span), evidence)
             }
         }
 

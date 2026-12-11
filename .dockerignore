@@ -1,0 +1,6 @@
+**/build
+.gradle
+.idea
+screenshots-tmp
+*.apk
+local.properties

@@ -24,6 +24,8 @@ data class Settings(
     val onboarded: Boolean = false,
     val simpleMode: Boolean = false,
     val keepText: Boolean = false,
+    /** "Check without opening links": never send links to kennel. */
+    val offlineLinks: Boolean = false,
     val person: MyPerson? = null,
     val bark: Boolean = false,
     /** Null until the user picks; the screens fall back to the phone's locale. */
@@ -50,6 +52,7 @@ class SettingsStore(private val context: Context) {
         val onboarded = booleanPreferencesKey("onboarded")
         val simple = booleanPreferencesKey("simple_mode")
         val keepText = booleanPreferencesKey("keep_text")
+        val offlineLinks = booleanPreferencesKey("offline_links")
         val personName = stringPreferencesKey("person_name")
         val personPhone = stringPreferencesKey("person_phone")
         val bark = booleanPreferencesKey("bark")
@@ -104,6 +107,7 @@ class SettingsStore(private val context: Context) {
             onboarded = this[Keys.onboarded] ?: false,
             simpleMode = this[Keys.simple] ?: false,
             keepText = this[Keys.keepText] ?: false,
+            offlineLinks = this[Keys.offlineLinks] ?: false,
             person = if (!name.isNullOrBlank() && !phone.isNullOrBlank()) MyPerson(name, phone) else null,
             bark = this[Keys.bark] ?: false,
             region = this[Keys.region]?.let { r -> Region.entries.firstOrNull { it.name == r } },
@@ -115,6 +119,8 @@ class SettingsStore(private val context: Context) {
     suspend fun setOnboarded(value: Boolean) = context.dataStore.edit { it[Keys.onboarded] = value }
     suspend fun setSimpleMode(value: Boolean) = context.dataStore.edit { it[Keys.simple] = value }
     suspend fun setKeepText(value: Boolean) = context.dataStore.edit { it[Keys.keepText] = value }
+
+    suspend fun setOfflineLinks(value: Boolean) = context.dataStore.edit { it[Keys.offlineLinks] = value }
     suspend fun setBark(value: Boolean) = context.dataStore.edit { it[Keys.bark] = value }
     suspend fun setRegion(region: Region) = context.dataStore.edit { it[Keys.region] = region.name }
     suspend fun setHappened(happened: Set<Happened>) = context.dataStore.edit { it[Keys.happened] = happened.map { h -> h.name }.toSet() }

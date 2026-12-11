@@ -1,0 +1,15 @@
+# Local development: `docker compose -f kennel/docker-compose.yml up --build`
+# The Android emulator reaches it at http://10.0.2.2:8080.
+services:
+  kennel:
+    build:
+      context: ..
+      dockerfile: kennel/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      KENNEL_LOG_SALT: dev-only-salt
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped

@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 /** How a message reached Scout. */
@@ -37,6 +38,9 @@ data class CheckEntity(
 interface CheckDao {
     @Insert
     suspend fun insert(check: CheckEntity): Long
+
+    @Update
+    suspend fun update(check: CheckEntity)
 
     @Query("SELECT * FROM checks ORDER BY createdAt DESC LIMIT :limit")
     fun recent(limit: Int): Flow<List<CheckEntity>>

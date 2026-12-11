@@ -113,7 +113,7 @@
     <string name="onboard_1_title">Hi, I\'m Scout.</string>
     <string name="onboard_1_body">Got a text, email or link that feels off? Show it to me first. I\'ll sniff it and tell you what I find.</string>
     <string name="onboard_2_title">Share it to Scout</string>
-    <string name="onboard_2_body">In any app, tap Share, then pick Check with Scout. Or copy the message and tap Paste and check. It all stays on your phone.</string>
+    <string name="onboard_2_body">In any app, tap Share, then pick Check with Scout. Or copy the message and tap Paste and check. Messages stay on your phone. Only links go to Scout\'s server, which opens them for you.</string>
     <string name="onboard_3_title">Three answers</string>
     <string name="onboard_3_body">Scout can miss things. If it still feels wrong, ask someone you trust.</string>
     <string name="onboard_try">Try it now</string>
@@ -321,4 +321,24 @@
     </plurals>
     <string name="guide_example">Example</string>
     <string name="guide_wild_note">Gold edge: Scout found this in a real message you checked.</string>
+
+    <!-- M7: kennel follows links -->
+    <string name="following_link">Following the link for you, so you don\'t have to.</string>
+    <string name="link_followed">Scout followed it for you</string>
+    <string name="link_really_goes">Really goes to</string>
+    <string name="link_path">Path: %1$s</string>
+    <plurals name="link_age_days">
+        <item quantity="one">Website made %d day ago</item>
+        <item quantity="other">Website made %d days ago</item>
+    </plurals>
+    <plurals name="link_age_years">
+        <item quantity="one">Website has been around for %d year</item>
+        <item quantity="other">Website has been around for %d years</item>
+    </plurals>
+    <string name="link_page_title">Page title: \u201C%1$s\u201D</string>
+    <string name="link_asks_password">The page asks for a password.</string>
+    <string name="link_asks_card">The page asks for a card number.</string>
+    <string name="link_server_unavailable">Scout couldn\'t follow this link right now. This check used your phone only.</string>
+    <string name="settings_offline_links">Check without opening links</string>
+    <string name="settings_offline_links_body">Scout won\'t send links to its server. Checks are less thorough, but nothing leaves your phone.</string>
 </resources>

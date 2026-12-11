@@ -49,8 +49,12 @@ import io.github.danielguillaumont.scout.data.MyPerson
 import io.github.danielguillaumont.scout.engine.Analysis
 import io.github.danielguillaumont.scout.engine.FlagHit
 import io.github.danielguillaumont.scout.engine.LinkReport
+import io.github.danielguillaumont.scout.engine.ServerFlags
+import io.github.danielguillaumont.scout.engine.ServerReport
 import io.github.danielguillaumont.scout.engine.Verdict
+import io.github.danielguillaumont.scout.engine.links.PublicSuffixes
 import io.github.danielguillaumont.scout.ui.CheckState
+import io.github.danielguillaumont.scout.ui.ServerCheck
 import io.github.danielguillaumont.scout.ui.components.HighlightedMessage
 import io.github.danielguillaumont.scout.ui.components.HoldButton
 import io.github.danielguillaumont.scout.ui.components.LinkButton
@@ -83,7 +87,8 @@ fun VerdictScreen(
     footer: @Composable () -> Unit = {},
 ) {
     when (state) {
-        is CheckState.Sniffing, CheckState.Idle -> SniffingView(onBack)
+        is CheckState.Sniffing -> SniffingView(onBack, following = state.following)
+        CheckState.Idle -> SniffingView(onBack)
         is CheckState.Done -> VerdictView(state, onBack, onPrimary, onStillOff, person, footer)
         is CheckState.Failed -> FailedView(state, onBack)
     }
@@ -117,7 +122,7 @@ private fun FailedView(state: CheckState.Failed, onBack: () -> Unit) {
 }
 
 @Composable
-private fun SniffingView(onBack: () -> Unit) {
+private fun SniffingView(onBack: () -> Unit, following: Boolean = false) {
     ScoutScreen(title = null, onBack = onBack) {
         Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -129,6 +134,15 @@ private fun SniffingView(onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
+                if (following) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.following_link),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }
@@ -212,7 +226,10 @@ private fun VerdictView(
                 if (state.qr != null) stringResource(R.string.qr_goes_to) else pluralStringResource(R.plurals.verdict_the_link, a.links.size),
             )
             val shown = a.hits.mapNotNull { it.evidence }.toSet()
-            a.links.take(3).forEach { LinkPanel(it, shown) }
+            val reports = (state.server as? ServerCheck.Done)?.reports.orEmpty()
+            a.links.take(3).forEach { link ->
+                LinkPanel(link, shown, reports.firstOrNull { it.url == link.url }, unavailable = state.server == ServerCheck.Unavailable)
+            }
         } else if (state.qr != null) {
             SectionTitle(stringResource(R.string.qr_says))
             PaperCard { Text(state.qr, style = MonoStyle) }
@@ -360,8 +377,9 @@ private fun spokenSummary(a: Analysis): String {
  * shown big; everything before it can be made up. Links are never clickable here.
  */
 @Composable
-fun LinkPanel(link: LinkReport, alreadyShown: Set<String> = emptySet()) {
-    val flagged = link.flagIds.isNotEmpty()
+fun LinkPanel(link: LinkReport, alreadyShown: Set<String> = emptySet(), report: ServerReport? = null, unavailable: Boolean = false) {
+    val serverFlagged = report != null && ServerFlags.of(report).isNotEmpty()
+    val flagged = link.flagIds.isNotEmpty() || serverFlagged
     val c = ScoutTheme.colors
     val border = if (flagged) c.scamFill else MaterialTheme.colorScheme.outline
     Column(
@@ -385,8 +403,67 @@ fun LinkPanel(link: LinkReport, alreadyShown: Set<String> = emptySet()) {
                 Text(note, style = MaterialTheme.typography.bodyMedium)
             }
         }
+        if (report != null) {
+            ServerFindings(link, report, serverFlagged)
+        } else if (unavailable) {
+            Text(stringResource(R.string.link_server_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (flagged) {
             Text(stringResource(R.string.link_dont_open), style = MaterialTheme.typography.labelLarge, color = c.scamText)
         }
     }
 }
+
+/** What kennel saw when it followed the link: where it really goes, the path, the site's age, the page. */
+@Composable
+private fun ServerFindings(link: LinkReport, report: ServerReport, flagged: Boolean) {
+    val c = ScoutTheme.colors
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Spacer(Modifier.height(4.dp))
+    Text(stringResource(R.string.link_followed), style = MaterialTheme.typography.labelMedium, color = muted)
+    when {
+        report.blocked != null -> Text(report.blocked!!, style = MaterialTheme.typography.bodyMedium)
+        report.error != null -> Text(report.error!!, style = MaterialTheme.typography.bodyMedium)
+        else -> {
+            val finalHost = report.finalUrl?.let { hostOf(it) }
+            val finalSite = finalHost?.let { PublicSuffixes.registrableDomain(it) }
+            if (finalSite != null && finalSite != link.registrableDomain) {
+                Text(stringResource(R.string.link_really_goes), style = MaterialTheme.typography.labelMedium, color = muted)
+                Text(
+                    finalSite,
+                    style = MonoStyle.copy(fontWeight = FontWeight.SemiBold, fontSize = MaterialTheme.typography.titleLarge.fontSize),
+                    color = if (flagged) c.scamText else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            val path = report.hops.mapNotNull { hostOf(it.url) }.distinct()
+            if (path.size > 1) {
+                Text(
+                    stringResource(R.string.link_path, path.joinToString(" → ")),
+                    style = MonoStyle.copy(fontSize = MaterialTheme.typography.bodySmall.fontSize),
+                    color = muted,
+                )
+            }
+            report.domainAgeDays?.let { days ->
+                val text = if (days < 365) {
+                    pluralStringResource(R.plurals.link_age_days, days, days)
+                } else {
+                    pluralStringResource(R.plurals.link_age_years, days / 365, days / 365)
+                }
+                Bullet(text)
+            }
+            report.page?.title?.let { Bullet(stringResource(R.string.link_page_title, it)) }
+            if (report.page?.asksPassword == true) Bullet(stringResource(R.string.link_asks_password))
+            if (report.page?.asksCard == true) Bullet(stringResource(R.string.link_asks_card))
+        }
+    }
+}
+
+@Composable
+private fun Bullet(text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("•", style = MaterialTheme.typography.bodyMedium)
+        Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+private fun hostOf(url: String): String? = runCatching { java.net.URI(url).host?.lowercase() }.getOrNull()

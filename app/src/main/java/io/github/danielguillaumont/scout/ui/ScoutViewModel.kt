@@ -14,6 +14,7 @@ import io.github.danielguillaumont.scout.data.WalkProgress
 import io.github.danielguillaumont.scout.engine.Analysis
 import io.github.danielguillaumont.scout.engine.FlagHit
 import io.github.danielguillaumont.scout.engine.RedFlags
+import io.github.danielguillaumont.scout.engine.ServerReport
 import io.github.danielguillaumont.scout.engine.Verdict
 import io.github.danielguillaumont.scout.help.Happened
 import io.github.danielguillaumont.scout.help.Region
@@ -24,6 +25,8 @@ import io.github.danielguillaumont.scout.walk.DailyWalk
 import io.github.danielguillaumont.scout.walk.Scenario
 import io.github.danielguillaumont.scout.walk.WalkContent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,10 +36,22 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** Whether `kennel` followed the links for this check (F7). */
+sealed interface ServerCheck {
+    /** No links, the user chose "Check without opening links", or there is no server in this build. */
+    data object Off : ServerCheck
+
+    data class Done(val reports: List<ServerReport>) : ServerCheck
+
+    /** The server didn't answer in time; the verdict is from the phone alone. */
+    data object Unavailable : ServerCheck
+}
 
 sealed interface CheckState {
     data object Idle : CheckState
-    data class Sniffing(val source: CheckSource) : CheckState
+    data class Sniffing(val source: CheckSource, val following: Boolean = false) : CheckState
     data class Done(
         val analysis: Analysis,
         val source: CheckSource,
@@ -46,6 +61,7 @@ sealed interface CheckState {
         val image: ImageScan? = null,
         /** The raw value of a scanned QR code. */
         val qr: String? = null,
+        val server: ServerCheck = ServerCheck.Off,
     ) : CheckState
 
     /** Scout couldn't read the input. [messageRes] says why in plain words. */
@@ -96,12 +112,14 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
         _check.value = CheckState.Sniffing(source)
         viewModelScope.launch {
             val started = System.currentTimeMillis()
-            val analysis = withContext(Dispatchers.Default) { scout.engine.analyze(text) }
+            val offline = withContext(Dispatchers.Default) { scout.engine.analyze(text) }
+            // Samples have made-up links: never send them to the server.
+            val (analysis, server) = if (source == CheckSource.SAMPLE) offline to ServerCheck.Off else followLinks(text, offline, source)
             val keep = scout.settings.settings.first().keepText
             if (source != CheckSource.SAMPLE) scout.checks.save(analysis, source, keep)
             val elapsed = System.currentTimeMillis() - started
             if (elapsed < Motion.SNIFF_MIN_MS) delay(Motion.SNIFF_MIN_MS - elapsed)
-            _check.value = CheckState.Done(analysis, source)
+            _check.value = CheckState.Done(analysis, source, server = server)
         }
     }
 
@@ -115,13 +133,14 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
                 _check.value = CheckState.Failed(if (scan == null) R.string.image_failed else R.string.image_no_text)
                 return@launch
             }
-            val analysis = withContext(Dispatchers.Default) { scout.engine.analyze(scan.text) }
-            val keep = scout.settings.settings.first().keepText
             val actualSource = if (scan.qrValues.isNotEmpty() && scan.lines.isEmpty()) CheckSource.QR else source
+            val offline = withContext(Dispatchers.Default) { scout.engine.analyze(scan.text) }
+            val (analysis, server) = followLinks(scan.text, offline, actualSource)
+            val keep = scout.settings.settings.first().keepText
             scout.checks.save(analysis, actualSource, keep)
             val elapsed = System.currentTimeMillis() - started
             if (elapsed < Motion.SNIFF_MIN_MS) delay(Motion.SNIFF_MIN_MS - elapsed)
-            _check.value = CheckState.Done(analysis, actualSource, image = scan, qr = scan.qrValues.firstOrNull())
+            _check.value = CheckState.Done(analysis, actualSource, image = scan, qr = scan.qrValues.firstOrNull(), server = server)
         }
     }
 
@@ -129,13 +148,35 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
     fun checkQr(value: String) {
         _check.value = CheckState.Sniffing(CheckSource.QR)
         viewModelScope.launch {
-            val analysis = withContext(Dispatchers.Default) { scout.engine.analyze(value) }
+            val started = System.currentTimeMillis()
+            val offline = withContext(Dispatchers.Default) { scout.engine.analyze(value) }
+            val (analysis, server) = followLinks(value, offline, CheckSource.QR)
             val keep = scout.settings.settings.first().keepText
             scout.checks.save(analysis, CheckSource.QR, keep)
-            delay(Motion.SNIFF_MIN_MS)
-            _check.value = CheckState.Done(analysis, CheckSource.QR, qr = value)
+            val elapsed = System.currentTimeMillis() - started
+            if (elapsed < Motion.SNIFF_MIN_MS) delay(Motion.SNIFF_MIN_MS - elapsed)
+            _check.value = CheckState.Done(analysis, CheckSource.QR, qr = value, server = server)
         }
     }
+
+    /**
+     * Asks kennel to follow up to 3 links, waiting at most [SERVER_BUDGET_MS]. Requests run outside
+     * the timed block, so a slow server can't hold the verdict past the budget; links that answered
+     * in time still count. Only links are sent, never the message.
+     */
+    private suspend fun followLinks(text: String, offline: Analysis, source: CheckSource): Pair<Analysis, ServerCheck> {
+        if (offline.links.isEmpty() || !scout.kennel.enabled) return offline to ServerCheck.Off
+        if (scout.settings.settings.first().offlineLinks) return offline to ServerCheck.Off
+        _check.value = CheckState.Sniffing(source, following = true)
+        val calls = offline.links.distinctBy { it.url }.take(3).map { link -> viewModelScope.async { scout.kennel.inspect(link.url) } }
+        withTimeoutOrNull(SERVER_BUDGET_MS) { calls.awaitAll() }
+        val reports = calls.filter { it.isCompleted && !it.isCancelled }.mapNotNull { it.await() }
+        if (reports.isEmpty()) return offline to ServerCheck.Unavailable
+        val analysis = withContext(Dispatchers.Default) { scout.engine.analyze(text, reports) }
+        return analysis to ServerCheck.Done(reports)
+    }
+
+    fun setOfflineLinks(on: Boolean) = viewModelScope.launch { scout.settings.setOfflineLinks(on) }
 
     fun fail(messageRes: Int) {
         _check.value = CheckState.Failed(messageRes)
@@ -189,3 +230,6 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
         lastDeleted = emptyList()
     }
 }
+
+/** How long a check waits for kennel before showing what the phone found on its own. */
+const val SERVER_BUDGET_MS = 6_000L

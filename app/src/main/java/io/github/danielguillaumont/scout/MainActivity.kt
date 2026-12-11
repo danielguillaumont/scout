@@ -311,6 +311,8 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onBack = { nav.popBackStack() },
                 onSimple = { vm.setSimpleMode(it) },
                 onKeepText = { vm.setKeepText(it) },
+                onOfflineLinks = { vm.setOfflineLinks(it) },
+                linkServer = BuildConfig.KENNEL_URL.isNotBlank(),
                 onPerson = { vm.setPerson(it) },
                 onDeleteAll = { vm.deleteAll() },
                 onDesignSystem = { nav.navigate(Routes.DESIGN) },
