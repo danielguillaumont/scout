@@ -48,6 +48,7 @@ Scout never says "safe". It says what it found, shows the exact words that gave 
 - **Simple mode:** two big buttons and nothing else, for anyone who wants it plain.
 - **Daily Walk:** a 90-second daily game. Five messages: scam, real or not sure? Then point out the red flags. Earn Biscuits, keep a paw-print streak and fill in Scout's Field Guide of 52 red flags.
 - **On Watch (opt-in):** Scout checks new messages from the apps you pick (Messages, WhatsApp, Gmail and others) as they arrive, on the phone, and growls if one looks like a scam. The warning says who it's from and why, never the message. It uses Android's notification access, not the SMS or Accessibility permissions.
+- **Quick check from anywhere:** copy a message, swipe down, tap **Check with Scout** in Quick Settings.
 - **Read it to me:** every verdict can be read aloud.
 
 ## How it works
@@ -78,11 +79,14 @@ flowchart LR
 
 | Check | Result |
 |---|---|
-| Engine tests (rules, normaliser, links, scoring, real-world fixtures) | 134 passing |
+| Engine tests (rules, normaliser, links, scoring, 150+ real-world fixtures) | 177 passing |
 | False alarms on the [Tranco](https://tranco-list.eu/) top 1,000 websites | **0** |
 | Daily Walk messages where the game and the checker disagree | 0 of 60 (2 need the server and are named in the test) |
 | `kennel` attack tests: cloud metadata, private ranges, IPv6 tricks, DNS rebinding, `file://`, redirect loops, huge and slow pages | 29 passing |
 | App tests, including a grade-6 reading level for every string Scout says | 35 passing |
+| `kennel` Docker image: builds, runs read-only, refuses the cloud metadata address, keeps URLs out of its logs | Checked on every change |
+| Minified (R8) release build | Built on every change |
+| Trained model vs. hand-tuned weights | Pipeline ready ([training/](training)); waiting on a public dataset for held-out numbers |
 
 Run them all with `./gradlew check`.
 
@@ -92,6 +96,7 @@ Run them all with `./gradlew check`.
 - With link following on, only the link goes to `kennel`. It has no accounts, uses an anonymous token that changes daily, logs only salted hashes of URLs and keeps results in memory for 24 hours.
 - Release builds have no server address yet, so today they run fully offline.
 - No ads, no analytics, no trackers.
+- In the app, **Settings → What leaves your phone** shows all of this with your current settings. The full [privacy policy](PRIVACY.md) is also what the Play listing links to.
 
 ## Project layout
 
@@ -102,7 +107,8 @@ Run them all with `./gradlew check`.
 | [`app/`](app) | Android app (Jetpack Compose, Material 3, Room, DataStore, ML Kit) |
 | [`kennel/`](kennel) | Ktor server that follows links safely ([how it stays safe](kennel/README.md)) |
 | [`content/walk/`](content/walk) | The 60 Daily Walk messages, as versioned JSON |
-| [`docs/`](docs) | [Build plan](docs/PLAN.md), [brand book](docs/BRAND.md), screenshots |
+| [`training/`](training) | M6 pipeline: public data, MinHash split, trained scorer, `EVAL.md` (plain Python) |
+| [`docs/`](docs) | [Build plan](docs/PLAN.md), [brand book](docs/BRAND.md), [releasing](docs/RELEASING.md), [store listing](docs/store/LISTING.md), screenshots |
 
 ## Build and run
 
@@ -124,10 +130,10 @@ You need JDK 17+ and the Android SDK.
 - [x] **M5** What to do now, emergency flow, my person, Simple mode
 - [x] **M7** `kennel`, the link-following server
 - [x] **M8** Daily Walk and Field Guide
-- [ ] **M6** A small trained model, with measured precision and recall in `EVAL.md`
+- [ ] **M6** A small trained model, with measured precision and recall in `EVAL.md` *(pipeline and loader built; needs a public dataset)*
 - [ ] **M9** On Watch: opt-in checking of incoming notifications *(built; waiting for an on-device test)*
 - [ ] **M10** Family alerts: end-to-end encrypted, never including the message
-- [ ] **M11** Play Store release
+- [ ] **M11** Play Store release *(done: privacy policy, Data safety draft, Quick Settings tile, release signing and workflow, store text. Left: signing key, device tests, store screenshots)*
 
 ## Contributing
 
