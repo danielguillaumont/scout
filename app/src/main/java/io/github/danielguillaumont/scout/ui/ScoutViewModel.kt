@@ -177,6 +177,9 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setOfflineLinks(on: Boolean) = viewModelScope.launch { scout.settings.setOfflineLinks(on) }
+    fun setWatchApp(pkg: String, on: Boolean) = viewModelScope.launch { scout.settings.setWatchApp(pkg, on) }
+    fun setWatchCareful(on: Boolean) = viewModelScope.launch { scout.settings.setWatchCareful(on) }
+    fun setWatchQuiet(on: Boolean) = viewModelScope.launch { scout.settings.setWatchQuiet(on) }
 
     fun fail(messageRes: Int) {
         _check.value = CheckState.Failed(messageRes)
