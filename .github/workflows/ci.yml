@@ -53,8 +53,8 @@ jobs:
           out=$(curl -sS -X POST http://127.0.0.1:8080/v1/inspect -H 'Content-Type: application/json' \
             -H 'X-Scout-Token: ci' -d '{"url":"http://169.254.169.254/latest/meta-data/"}')
           echo "$out"
-          echo "$out" | grep -q '"error"' || { echo "::error::kennel answered without an error for a metadata URL"; exit 1; }
-          echo "$out" | grep -qv 'ami-id' || exit 1
+          echo "$out" | grep -q '"blocked"' || { echo "::error::kennel did not block a metadata URL"; exit 1; }
+          if echo "$out" | grep -q '"hops"'; then echo "::error::kennel fetched the metadata URL"; exit 1; fi
       - name: Logs never contain the URL
         run: |
           docker logs kennel 2>&1 | tee kennel.log
