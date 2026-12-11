@@ -88,4 +88,13 @@ class LinkAnalyzerTest {
     fun `does not treat abbreviations or emails as links`() {
         assertTrue(Extractors.links("e.g. see you at 5 p.m. or email me at jo@example.com").isEmpty())
     }
+
+    @Test
+    fun `each link flag gets its own explanation`() {
+        val a = ScoutEngine().analyze("USPS: pay the fee at https://usps-redelivery.top/pay")
+        val lookalike = a.hits.first { it.flag.id == "PL01" }.evidence
+        val tld = a.hits.first { it.flag.id == "PL06" }.evidence
+        assertTrue(lookalike != null && "usps.com" in lookalike, "PL01 evidence: $lookalike")
+        assertTrue(tld != null && ".top" in tld, "PL06 evidence: $tld")
+    }
 }

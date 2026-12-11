@@ -32,7 +32,7 @@ class ScoutEngine(
             for (id in link.flagIds) {
                 val existing = hits[id]
                 val spans = (existing?.spans ?: emptyList()) + link.span
-                val evidence = existing?.evidence ?: link.notes.firstOrNull()
+                val evidence = existing?.evidence ?: link.evidence[id]
                 hits[id] = FlagHit(RedFlags[id], mergeSpans(spans), evidence)
             }
         }

@@ -51,12 +51,18 @@ object LinkAnalyzer {
 
         val flags = mutableListOf<String>()
         val notes = mutableListOf<String>()
+        val evidence = linkedMapOf<String, String>()
         var imitated: String? = null
 
+        fun flag(id: String, note: String) {
+            flags += id
+            notes += note
+            evidence.putIfAbsent(id, note)
+        }
+
         if (isIp) {
-            flags += "PL13"
-            notes += "This link uses a number ($asciiHost) instead of a website name."
-            return LinkReport(link.url, link.span, asciiHost, asciiHost, displayHost, true, false, link.defanged, null, flags, notes)
+            flag("PL13", "This link uses a number ($asciiHost) instead of a website name.")
+            return LinkReport(link.url, link.span, asciiHost, asciiHost, displayHost, true, false, link.defanged, null, flags, notes, evidence)
         }
 
         val registrable = PublicSuffixes.registrableDomain(asciiHost)
@@ -69,8 +75,7 @@ object LinkAnalyzer {
 
         val isShort = asciiHost in shorteners || registrable in shorteners
         if (isShort) {
-            flags += "PL02"
-            notes += "$registrable is a link shortener. It hides where the link really goes."
+            flag("PL02", "$registrable is a link shortener. It hides where the link really goes.")
         }
 
         // Disguised letters: punycode or non-ASCII characters in the host.
@@ -78,13 +83,15 @@ object LinkAnalyzer {
         if (hasPunycode || rawHost.any { it.code > 127 }) {
             val skeleton = skeleton(displayHost)
             val looksLike = Brands.all.firstOrNull { brand -> brand.domains.any { skeleton.endsWith(skeleton(it)) } }
-            flags += "PL04"
-            notes += if (looksLike != null) {
-                imitated = looksLike.name
-                "This name uses letters from another alphabet to look like ${looksLike.domains.first()}."
-            } else {
-                "This name uses letters from another alphabet ($displayHost)."
-            }
+            if (looksLike != null) imitated = looksLike.name
+            flag(
+                "PL04",
+                if (looksLike != null) {
+                    "This name uses letters from another alphabet to look like ${looksLike.domains.first()}."
+                } else {
+                    "This name uses letters from another alphabet ($displayHost)."
+                },
+            )
         }
 
         if (owner == null) {
@@ -98,25 +105,22 @@ object LinkAnalyzer {
                 inSubdomain || inPath
             }
             if (wrongPlace != null) {
-                flags += "PL05"
                 imitated = imitated ?: wrongPlace.name
-                notes += "It mentions ${wrongPlace.name}, but the real website is $registrable."
+                flag("PL05", "It mentions ${wrongPlace.name}, but the real website is $registrable.")
             }
 
             // Look-alike domain: brand name plus lure words, or a typo of the brand.
             val lookalike = findLookalike(label)
             if (lookalike != null && "PL04" !in flags) {
-                flags += "PL01"
                 imitated = imitated ?: lookalike.name
-                notes += "$registrable is not ${lookalike.name}. Their real website is ${lookalike.domains.first()}."
+                flag("PL01", "$registrable is not ${lookalike.name}. Their real website is ${lookalike.domains.first()}.")
             }
         } else {
             notes += "$registrable belongs to ${owner.name}."
         }
 
         if (tld in unusualTlds && owner == null) {
-            flags += "PL06"
-            notes += "It ends in .$tld, which scammers use a lot."
+            flag("PL06", "This one ends in .$tld.")
         }
 
         if (freeHosts.any { asciiHost == it || asciiHost.endsWith(".$it") }) {
@@ -128,8 +132,7 @@ object LinkAnalyzer {
         }
 
         if (path.contains(".apk", ignoreCase = true)) {
-            flags += "PL10"
-            notes += "This link downloads an app file (.apk)."
+            flag("PL10", "This link downloads an app file (.apk).")
         }
 
         return LinkReport(
@@ -144,6 +147,7 @@ object LinkAnalyzer {
             imitatedBrand = imitated,
             flagIds = flags.distinct(),
             notes = notes,
+            evidence = evidence,
         )
     }
 
