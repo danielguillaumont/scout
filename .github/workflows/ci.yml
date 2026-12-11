@@ -34,3 +34,31 @@ jobs:
         with:
           name: test-reports
           path: "**/build/reports/"
+
+  # Builds the kennel server image and pokes it, so the Dockerfile is tested on every change.
+  kennel-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -f kennel/Dockerfile -t scout-kennel .
+      - name: Start it read-only and wait for /health
+        run: |
+          docker run -d --name kennel --read-only --tmpfs /tmp -p 8080:8080 -e KENNEL_LOG_SALT=ci-only scout-kennel
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8080/health && exit 0; sleep 1; done
+          docker logs kennel; exit 1
+      - name: Refuses the cloud metadata address
+        run: |
+          out=$(curl -sS -X POST http://127.0.0.1:8080/v1/inspect -H 'Content-Type: application/json' \
+            -H 'X-Scout-Token: ci' -d '{"url":"http://169.254.169.254/latest/meta-data/"}')
+          echo "$out"
+          echo "$out" | grep -q '"blocked"' || { echo "::error::kennel did not block a metadata URL"; exit 1; }
+          if echo "$out" | grep -q '"hops"'; then echo "::error::kennel fetched the metadata URL"; exit 1; fi
+      - name: Logs never contain the URL
+        run: |
+          docker logs kennel 2>&1 | tee kennel.log
+          if grep -q '169.254.169.254' kennel.log; then echo "::error::the URL reached the logs"; exit 1; fi
+      - name: Stop
+        if: always()
+        run: docker rm -f kennel || true
