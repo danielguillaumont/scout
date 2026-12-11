@@ -2,6 +2,7 @@ package io.github.danielguillaumont.scout.engine.links
 
 import io.github.danielguillaumont.scout.engine.ExtractedLink
 import io.github.danielguillaumont.scout.engine.LinkReport
+import io.github.danielguillaumont.scout.engine.Span
 import java.net.IDN
 import java.net.URI
 
@@ -42,6 +43,9 @@ object LinkAnalyzer {
         // A country tag glued to a brand (paybyphone-ca, cra-refunds-canada) is a common disguise.
         "ca", "us", "canada", "usa",
     )
+
+    /** Judge a bare URL, e.g. where `kennel` says a link really ends up. */
+    fun analyze(url: String): LinkReport = analyze(ExtractedLink(url, Span(0, url.length), defanged = false))
 
     fun analyze(link: ExtractedLink): LinkReport {
         val uri = runCatching { URI(link.url) }.getOrNull()

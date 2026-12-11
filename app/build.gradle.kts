@@ -22,7 +22,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // A kennel running on this computer, as the emulator sees it.
+            buildConfigField("String", "KENNEL_URL", "\"http://10.0.2.2:8080\"")
+        }
         release {
+            // Empty until kennel is hosted: link following is off and the app stays fully offline.
+            buildConfigField("String", "KENNEL_URL", "\"\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

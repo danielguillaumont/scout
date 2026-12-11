@@ -45,6 +45,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onSimple: (Boolean) -> Unit,
     onKeepText: (Boolean) -> Unit,
+    onOfflineLinks: (Boolean) -> Unit = {},
+    linkServer: Boolean = false,
     onPerson: (MyPerson?) -> Unit,
     onDeleteAll: () -> Unit,
     onDesignSystem: () -> Unit,
@@ -53,6 +55,9 @@ fun SettingsScreen(
     ScoutScreen(title = stringResource(R.string.home_settings), onBack = onBack) {
         ToggleRow(stringResource(R.string.settings_simple), stringResource(R.string.settings_simple_body), settings.simpleMode, onSimple)
         ToggleRow(stringResource(R.string.settings_keep_text), stringResource(R.string.settings_keep_text_body), settings.keepText, onKeepText)
+        if (linkServer) {
+            ToggleRow(stringResource(R.string.settings_offline_links), stringResource(R.string.settings_offline_links_body), settings.offlineLinks, onOfflineLinks)
+        }
 
         SectionTitle(stringResource(R.string.settings_person))
         PersonEditor(settings.person, onPerson)

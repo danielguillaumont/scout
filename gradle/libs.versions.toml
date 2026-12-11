@@ -17,6 +17,10 @@ serialization = "1.9.0"
 mlkitTextRecognition = "16.0.1"
 mlkitBarcode = "17.3.0"
 codeScanner = "16.1.0"
+ktor = "3.2.3"
+okhttp = "4.12.0"
+jsoup = "1.21.1"
+logback = "1.5.18"
 
 junit4 = "4.13.2"
 junit5 = "5.11.4"
@@ -25,6 +29,15 @@ espresso = "3.7.0"
 robolectric = "4.15.1"
 
 [libraries]
+ktor-server-core = { group = "io.ktor", name = "ktor-server-core", version.ref = "ktor" }
+ktor-server-netty = { group = "io.ktor", name = "ktor-server-netty", version.ref = "ktor" }
+ktor-server-content-negotiation = { group = "io.ktor", name = "ktor-server-content-negotiation", version.ref = "ktor" }
+ktor-server-status-pages = { group = "io.ktor", name = "ktor-server-status-pages", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-server-test-host = { group = "io.ktor", name = "ktor-server-test-host", version.ref = "ktor" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+logback = { group = "ch.qos.logback", name = "logback-classic", version.ref = "logback" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
