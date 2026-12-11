@@ -47,6 +47,7 @@ fun SettingsScreen(
     onKeepText: (Boolean) -> Unit,
     onOfflineLinks: (Boolean) -> Unit = {},
     onWatch: () -> Unit = {},
+    onPrivacy: () -> Unit = {},
     linkServer: Boolean = false,
     onPerson: (MyPerson?) -> Unit,
     onDeleteAll: () -> Unit,
@@ -75,6 +76,7 @@ fun SettingsScreen(
 
         SectionTitle(stringResource(R.string.settings_privacy))
         Text(stringResource(R.string.settings_privacy_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LinkButton(stringResource(R.string.privacy_title), onPrivacy)
         SecondaryButton(stringResource(R.string.action_delete_all), { confirmDelete = true }, icon = Icons.Rounded.DeleteForever)
 
         SectionTitle(stringResource(R.string.settings_about))

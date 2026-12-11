@@ -38,6 +38,7 @@ import io.github.danielguillaumont.scout.ui.screens.EmergencyScreen
 import io.github.danielguillaumont.scout.ui.screens.FieldGuideScreen
 import io.github.danielguillaumont.scout.ui.screens.HomeScreen
 import io.github.danielguillaumont.scout.ui.screens.OnboardingScreen
+import io.github.danielguillaumont.scout.ui.screens.PrivacyScreen
 import io.github.danielguillaumont.scout.ui.screens.SAMPLE_SCAM
 import io.github.danielguillaumont.scout.ui.screens.SettingsScreen
 import io.github.danielguillaumont.scout.ui.screens.VerdictScreen
@@ -64,6 +65,7 @@ object Routes {
     const val WALK_RECAP = "walk/recap/{earned}"
     const val GUIDE = "guide"
     const val WATCH = "watch"
+    const val PRIVACY = "privacy"
 
     fun walkRecap(earned: Int) = "walk/recap/$earned"
 
@@ -303,6 +305,15 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onBack = { nav.popBackStack() },
             )
         }
+        composable(Routes.PRIVACY) {
+            val s = settings ?: return@composable
+            PrivacyScreen(
+                settings = s,
+                linkServer = BuildConfig.KENNEL_URL.isNotBlank(),
+                onBack = { nav.popBackStack() },
+                onOfflineLinks = { vm.setOfflineLinks(it) },
+            )
+        }
         composable(Routes.WATCH) {
             val s = settings ?: return@composable
             WatchScreen(
@@ -337,6 +348,7 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onKeepText = { vm.setKeepText(it) },
                 onOfflineLinks = { vm.setOfflineLinks(it) },
                 onWatch = { nav.navigate(Routes.WATCH) },
+                onPrivacy = { nav.navigate(Routes.PRIVACY) },
                 linkServer = BuildConfig.KENNEL_URL.isNotBlank(),
                 onPerson = { vm.setPerson(it) },
                 onDeleteAll = { vm.deleteAll() },
