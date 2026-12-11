@@ -29,6 +29,11 @@
         android:theme="@style/Theme.Scout"
         tools:targetApi="36">
 
+        <!-- The Google code scanner UI is fetched by Play services; text and barcode models are bundled. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -51,10 +51,12 @@ import io.github.danielguillaumont.scout.engine.LinkReport
 import io.github.danielguillaumont.scout.engine.Verdict
 import io.github.danielguillaumont.scout.ui.CheckState
 import io.github.danielguillaumont.scout.ui.components.HighlightedMessage
+import io.github.danielguillaumont.scout.ui.components.HoldButton
 import io.github.danielguillaumont.scout.ui.components.LinkButton
 import io.github.danielguillaumont.scout.ui.components.PaperCard
 import io.github.danielguillaumont.scout.ui.components.PrimaryButton
 import io.github.danielguillaumont.scout.ui.components.ScoutScreen
+import io.github.danielguillaumont.scout.ui.components.ScreenshotView
 import io.github.danielguillaumont.scout.ui.components.SectionTitle
 import io.github.danielguillaumont.scout.ui.components.VerdictCard
 import io.github.danielguillaumont.scout.ui.components.icon
@@ -66,6 +68,7 @@ import io.github.danielguillaumont.scout.ui.theme.Haptics
 import io.github.danielguillaumont.scout.ui.theme.MonoStyle
 import io.github.danielguillaumont.scout.ui.theme.Motion
 import io.github.danielguillaumont.scout.ui.theme.ScoutTheme
+import io.github.danielguillaumont.scout.util.Intents
 import io.github.danielguillaumont.scout.util.Speaker
 import kotlin.math.roundToInt
 
@@ -80,6 +83,34 @@ fun VerdictScreen(
     when (state) {
         is CheckState.Sniffing, CheckState.Idle -> SniffingView(onBack)
         is CheckState.Done -> VerdictView(state, onBack, onPrimary, onStillOff, footer)
+        is CheckState.Failed -> FailedView(state, onBack)
+    }
+}
+
+@Composable
+private fun FailedView(state: CheckState.Failed, onBack: () -> Unit) {
+    ScoutScreen(
+        title = null,
+        onBack = onBack,
+        bottomBar = { PrimaryButton(stringResource(R.string.action_back), onBack) },
+    ) {
+        Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Scout(ScoutPose.TILT, Modifier.size(180.dp))
+            Spacer(Modifier.height(12.dp))
+            Text(
+                stringResource(state.messageRes),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.image_try_paste),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -164,13 +195,32 @@ private fun VerdictView(
             Text(stringResource(R.string.verdict_no_flags_detail), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
         }
 
-        if (a.links.isNotEmpty()) {
-            SectionTitle(pluralStringResource(R.plurals.verdict_the_link, a.links.size))
-            val shown = a.hits.mapNotNull { it.evidence }.toSet()
-            a.links.take(3).forEach { LinkPanel(it, shown) }
+        state.image?.let { scan ->
+            SectionTitle(stringResource(R.string.verdict_the_screenshot))
+            val spans = a.hits.flatMap { h -> h.spans.map { it.start to it.end } }
+            ScreenshotView(scan, spans, style.fill)
         }
 
-        if (state.hasText && a.input.isNotBlank()) {
+        if (a.links.isNotEmpty()) {
+            SectionTitle(
+                if (state.qr != null) stringResource(R.string.qr_goes_to) else pluralStringResource(R.plurals.verdict_the_link, a.links.size),
+            )
+            val shown = a.hits.mapNotNull { it.evidence }.toSet()
+            a.links.take(3).forEach { LinkPanel(it, shown) }
+        } else if (state.qr != null) {
+            SectionTitle(stringResource(R.string.qr_says))
+            PaperCard { Text(state.qr, style = MonoStyle) }
+        }
+
+        // A QR link is never opened for you. If you really want it, hold the button.
+        val qrLink = state.qr?.let { q -> a.links.firstOrNull { q.contains(it.host) } }
+        if (qrLink != null) {
+            val context = LocalContext.current
+            HoldButton(stringResource(R.string.qr_open_anyway), onConfirmed = { Intents.web(context, qrLink.url) })
+            Text(stringResource(R.string.qr_hold_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        if (state.hasText && a.input.isNotBlank() && state.image == null && state.qr == null) {
             SectionTitle(stringResource(R.string.verdict_the_message))
             PaperCard {
                 HighlightedMessage(a, background = style.tint, textColor = style.text)

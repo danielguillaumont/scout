@@ -140,4 +140,15 @@
     </plurals>
     <string name="link_goes_to">Really goes to</string>
     <string name="link_dont_open">Don\'t open this link.</string>
+
+    <!-- Screenshots and QR codes -->
+    <string name="verdict_the_screenshot">The screenshot</string>
+    <string name="image_no_text">Scout couldn\'t find any words in this picture.</string>
+    <string name="image_failed">Scout couldn\'t open this picture.</string>
+    <string name="image_try_paste">Try a clearer screenshot, or copy the text and tap Paste and check.</string>
+    <string name="qr_goes_to">This QR code goes to</string>
+    <string name="qr_says">This QR code says</string>
+    <string name="qr_open_anyway">Hold to open anyway</string>
+    <string name="qr_hold_hint">Scout never opens a QR link for you. Hold the button if you\'re sure.</string>
+    <string name="qr_failed">Scout couldn\'t start the QR scanner on this phone.</string>
 </resources>
