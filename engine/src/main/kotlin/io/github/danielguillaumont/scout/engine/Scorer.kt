@@ -1,0 +1,68 @@
+package io.github.danielguillaumont.scout.engine
+
+import io.github.danielguillaumont.scout.engine.Group.PAYMENT
+import io.github.danielguillaumont.scout.engine.Group.PHONY_LINKS
+import io.github.danielguillaumont.scout.engine.Group.PRESSURE
+import io.github.danielguillaumont.scout.engine.Group.PRETENDING
+import kotlin.math.exp
+
+/** Turns red flags into a score. Swappable so a trained model can replace the hand weights. */
+interface Scorer {
+    val name: String
+
+    /** Returns the raw logit (before the sigmoid). */
+    fun logit(hits: List<FlagHit>, ctx: RuleContext): Double
+}
+
+/**
+ * Hand-tuned weights from the Field Guide plus a few combination bonuses. The trained model from
+ * `training/` replaces this in M6; until then these weights are the baseline it has to beat.
+ */
+class HeuristicScorer : Scorer {
+    override val name = "heuristic-v1"
+
+    override fun logit(hits: List<FlagHit>, ctx: RuleContext): Double {
+        val groups = hits.map { it.flag.group }.toSet()
+        var z = BIAS + hits.sumOf { it.flag.weight }
+        if (PRETENDING in groups && PAYMENT in groups) z += 1.5
+        if (PRESSURE in groups && (PAYMENT in groups || ctx.hasLink)) z += 0.8
+        if (PRETENDING in groups && (ctx.hasLink || PHONY_LINKS in groups)) z += 0.8
+        if (PRETENDING in groups && PRESSURE in groups) z += 1.0
+        if (groups.size >= 3) z += 0.7
+        return z
+    }
+
+    companion object {
+        const val BIAS = -3.0
+    }
+}
+
+object Verdicts {
+    const val SCAM_THRESHOLD = 0.80
+    const val CAREFUL_THRESHOLD = 0.35
+
+    fun sigmoid(z: Double): Double = 1.0 / (1.0 + exp(-z))
+
+    /**
+     * Combinations that always mean "Likely scam", no matter the score. Each has a plain reason
+     * shown in "How Scout knows".
+     */
+    fun override(ids: Set<String>): String? {
+        val pretending = ids.any { it.startsWith("PT") }
+        val pressure = ids.any { it.startsWith("PR") }
+        val fakeLink = ids.any { it in setOf("PL01", "PL04", "PL05", "PL13") }
+        return when {
+            "PY13" in ids -> "Asked to move money to a \"safe account\"."
+            "PR10" in ids -> "Threatened to share private photos or videos."
+            "PY05" in ids -> "Uses the \"I paid too much\" trick."
+            "PY01" in ids && (pretending || "PR02" in ids || "PR01" in ids) -> "Wants gift cards and pretends to be someone official."
+            "PY12" in ids && (pretending || pressure) -> "Asks for a code sent to you."
+            "PY07" in ids && pretending -> "Wants control of your device while pretending to help."
+            "PY06" in ids && pretending -> "Asks for a fee while pretending to be a company."
+            "PY02" in ids && (pretending || "PY09" in ids || "PR02" in ids) -> "Wants crypto with a fake story."
+            fakeLink && pretending -> "The link pretends to be a company you trust."
+            "PR04" in ids && ids.any { it.startsWith("PY") } -> "A \"new number\" family message asking for money."
+            else -> null
+        }
+    }
+}
