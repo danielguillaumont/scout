@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="biscuit_cream">#FFFFF7EC</color>
+    <color name="night_walk">#FF121726</color>
+    <color name="collar_blue">#FF3049D8</color>
+    <color name="fur_tan">#FFD9A066</color>
+    <color name="patch_brown">#FF6B4423</color>
+    <color name="muzzle_cream">#FFFFF1DC</color>
+    <color name="ink">#FF1B2333</color>
+</resources>
