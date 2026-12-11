@@ -1,6 +1,9 @@
 package io.github.danielguillaumont.scout
 
 import android.app.Application
+import io.github.danielguillaumont.scout.data.CheckRepository
+import io.github.danielguillaumont.scout.data.ScoutDatabase
+import io.github.danielguillaumont.scout.data.SettingsStore
 import io.github.danielguillaumont.scout.engine.ScoutEngine
 
 /**
@@ -9,4 +12,7 @@ import io.github.danielguillaumont.scout.engine.ScoutEngine
  */
 class ScoutApp : Application() {
     val engine: ScoutEngine by lazy { ScoutEngine() }
+    val database: ScoutDatabase by lazy { ScoutDatabase.create(this) }
+    val checks: CheckRepository by lazy { CheckRepository(database.checks()) }
+    val settings: SettingsStore by lazy { SettingsStore(this) }
 }

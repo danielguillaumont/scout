@@ -100,4 +100,38 @@
 
     <!-- Design system (debug) -->
     <string name="design_title">Scout design system</string>
+    <plurals name="flag_count">
+        <item quantity="one">%d flag</item>
+        <item quantity="other">%d flags</item>
+    </plurals>
+    <string name="action_paste">Paste</string>
+    <string name="action_save">Save</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Onboarding -->
+    <string name="onboard_1_title">Hi, I\'m Scout.</string>
+    <string name="onboard_1_body">Got a text, email or link that feels off? Show it to me first. I\'ll sniff it and tell you what I find.</string>
+    <string name="onboard_2_title">Share it to Scout</string>
+    <string name="onboard_2_body">In any app, tap Share, then pick Check with Scout. Or copy the message and tap Paste and check. It all stays on your phone.</string>
+    <string name="onboard_3_title">Three answers</string>
+    <string name="onboard_3_body">Scout can miss things. If it still feels wrong, ask someone you trust.</string>
+    <string name="onboard_try">Try it now</string>
+    <string name="onboard_later">Maybe later</string>
+
+    <!-- Settings -->
+    <string name="settings_simple">Simple mode</string>
+    <string name="settings_simple_body">Bigger text and buttons. Fewer things on screen.</string>
+    <string name="settings_keep_text">Keep message text</string>
+    <string name="settings_keep_text_body">Off: Scout only keeps the answer and the red flags.</string>
+    <string name="settings_person">My person</string>
+    <string name="settings_person_body">Someone you trust. Scout can help you call or text them when something looks wrong.</string>
+    <string name="settings_person_name">Name</string>
+    <string name="settings_person_phone">Phone number</string>
+    <string name="settings_privacy">Your data</string>
+    <string name="settings_privacy_body">Scout checks messages on your phone. Nothing is sent anywhere, and nothing is backed up.</string>
+    <string name="settings_delete_title">Delete everything?</string>
+    <string name="settings_delete_body">This deletes all your past checks from this phone.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Scout %1$s · engine %2$s</string>
 </resources>

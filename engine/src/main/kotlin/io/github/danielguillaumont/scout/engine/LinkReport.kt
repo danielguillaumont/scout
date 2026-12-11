@@ -21,4 +21,6 @@ data class LinkReport(
     val flagIds: List<String> = emptyList(),
     /** Plain-language notes, e.g. "Real site is account-verify.ru". */
     val notes: List<String> = emptyList(),
+    /** The note that explains each red flag ID, so every flag shows its own reason. */
+    val evidence: Map<String, String> = emptyMap(),
 )

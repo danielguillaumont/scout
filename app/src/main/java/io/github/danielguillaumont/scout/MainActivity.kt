@@ -1,26 +1,205 @@
 package io.github.danielguillaumont.scout
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import io.github.danielguillaumont.scout.data.CheckSource
+import io.github.danielguillaumont.scout.ui.ScoutViewModel
+import io.github.danielguillaumont.scout.ui.screens.CheckInputScreen
 import io.github.danielguillaumont.scout.ui.screens.DesignSystemScreen
+import io.github.danielguillaumont.scout.ui.screens.HomeScreen
+import io.github.danielguillaumont.scout.ui.screens.OnboardingScreen
+import io.github.danielguillaumont.scout.ui.screens.SAMPLE_SCAM
+import io.github.danielguillaumont.scout.ui.screens.SettingsScreen
+import io.github.danielguillaumont.scout.ui.screens.VerdictScreen
 import io.github.danielguillaumont.scout.ui.theme.ScoutTheme
+import io.github.danielguillaumont.scout.util.Clipboard
+import kotlinx.coroutines.flow.MutableStateFlow
+
+object Routes {
+    const val ONBOARDING = "onboarding"
+    const val HOME = "home"
+    const val CHECK = "check"
+    const val VERDICT = "verdict"
+    const val SETTINGS = "settings"
+    const val DESIGN = "design"
+}
+
+/** Something another app handed to Scout through the share sheet. */
+sealed interface Incoming {
+    data class Text(val text: String) : Incoming
+
+    data class Image(val uri: Uri) : Incoming
+}
 
 class MainActivity : ComponentActivity() {
+    private val vm: ScoutViewModel by viewModels()
+    private val incoming = MutableStateFlow<Incoming?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) handle(intent)
         setContent {
-            ScoutTheme {
+            val settings by vm.settings.collectAsStateWithLifecycle()
+            val s = settings ?: return@setContent
+            ScoutTheme(simpleMode = s.simpleMode) {
                 Surface(Modifier.fillMaxSize()) {
-                    DesignSystemScreen(Modifier.systemBarsPadding())
+                    ScoutNav(vm, s.onboarded, incoming)
                 }
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    private fun handle(intent: Intent?) {
+        intent ?: return
+        when (intent.action) {
+            Intent.ACTION_SEND -> {
+                if (intent.type?.startsWith("image/") == true) {
+                    val uri = if (Build.VERSION.SDK_INT >= 33) {
+                        intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(Intent.EXTRA_STREAM)
+                    }
+                    uri?.let { incoming.value = Incoming.Image(it) }
+                } else {
+                    val text = listOfNotNull(
+                        intent.getStringExtra(Intent.EXTRA_SUBJECT),
+                        intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString(),
+                    ).joinToString("\n").trim()
+                    if (text.isNotEmpty()) incoming.value = Incoming.Text(text)
+                }
+            }
+            Intent.ACTION_PROCESS_TEXT -> {
+                intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.takeIf { it.isNotBlank() }?.let {
+                    incoming.value = Incoming.Text(it)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<Incoming?>) {
+    val nav = rememberNavController()
+    val context = LocalContext.current
+    val recent by vm.recent.collectAsStateWithLifecycle()
+    val check by vm.check.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val shared by incoming.collectAsStateWithLifecycle()
+
+    LaunchedEffect(shared) {
+        when (val s = shared) {
+            is Incoming.Text -> {
+                vm.check(s.text, CheckSource.SHARE)
+                nav.navigate(Routes.VERDICT) { launchSingleTop = true }
+                incoming.value = null
+            }
+            is Incoming.Image -> {
+                // Screenshot reading arrives in M4; until then, open the check screen.
+                nav.navigate(Routes.CHECK) { launchSingleTop = true }
+                incoming.value = null
+            }
+            null -> Unit
+        }
+    }
+
+    // Decided once: changing the start destination later would rebuild the graph and reset navigation.
+    val start = remember { if (onboarded || shared != null) Routes.HOME else Routes.ONBOARDING }
+    NavHost(nav, startDestination = start) {
+        composable(Routes.ONBOARDING) {
+            OnboardingScreen(
+                onTry = {
+                    vm.setOnboarded()
+                    vm.check(SAMPLE_SCAM, CheckSource.SAMPLE)
+                    nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+                    nav.navigate(Routes.VERDICT)
+                },
+                onSkip = {
+                    vm.setOnboarded()
+                    nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+                },
+            )
+        }
+        composable(Routes.HOME) {
+            HomeScreen(
+                recent = recent,
+                onCheck = { nav.navigate(Routes.CHECK) },
+                onPasteAndCheck = {
+                    val text = Clipboard.read(context)
+                    if (text == null) {
+                        nav.navigate(Routes.CHECK)
+                    } else {
+                        vm.check(text, CheckSource.PASTE)
+                        nav.navigate(Routes.VERDICT)
+                    }
+                },
+                onOpenCheck = { id ->
+                    vm.openFromHistory(id)
+                    nav.navigate(Routes.VERDICT)
+                },
+                onSettings = { nav.navigate(Routes.SETTINGS) },
+            )
+        }
+        composable(Routes.CHECK) {
+            CheckInputScreen(onBack = { nav.popBackStack() }, onCheck = { text ->
+                vm.check(text, CheckSource.TYPED)
+                nav.navigate(Routes.VERDICT) { popUpTo(Routes.HOME) }
+            })
+        }
+        composable(Routes.VERDICT) {
+            VerdictScreen(
+                state = check,
+                onBack = { nav.backHome(vm) },
+                onPrimary = { nav.backHome(vm) },
+                onStillOff = { nav.backHome(vm) },
+            )
+        }
+        composable(Routes.SETTINGS) {
+            val s = settings ?: return@composable
+            SettingsScreen(
+                settings = s,
+                onBack = { nav.popBackStack() },
+                onSimple = { vm.setSimpleMode(it) },
+                onKeepText = { vm.setKeepText(it) },
+                onPerson = { vm.setPerson(it) },
+                onDeleteAll = { vm.deleteAll() },
+                onDesignSystem = { nav.navigate(Routes.DESIGN) },
+            )
+        }
+        composable(Routes.DESIGN) {
+            Box(Modifier.systemBarsPadding()) { DesignSystemScreen() }
+        }
+    }
+}
+
+private fun NavHostController.backHome(vm: ScoutViewModel) {
+    if (!popBackStack(Routes.HOME, inclusive = false)) navigate(Routes.HOME)
+    vm.reset()
 }
