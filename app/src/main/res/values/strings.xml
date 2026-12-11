@@ -401,7 +401,7 @@
     <string name="privacy_voice">Read it to me</string>
     <string name="privacy_voice_body">Uses your phone\'s own reading voice.</string>
     <string name="privacy_later">Coming later</string>
-    <string name="privacy_later_body">Family alerts will be locked so only your family can read them, and will never include the message.</string>
+    <string name="privacy_later_body">Family alerts are on the way. Only your family will be able to read them. They will never show the message.</string>
     <string name="privacy_no_tracking">No ads. No tracking. No accounts.</string>
     <string name="privacy_policy">Read the full privacy policy</string>
 </resources>
