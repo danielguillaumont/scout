@@ -47,6 +47,8 @@ object Brands {
         b("Social Security", listOf("ssa", "socialsecurity"), "ssa.gov"),
 
         // Couriers
+        b("PayByPhone", listOf("paybyphone"), "paybyphone.com", "paybyphone.ca"),
+        b("HonkMobile", listOf("honkmobile"), "honkmobile.com"),
         b("Canada Post", listOf("canadapost", "postescanada"), "canadapost.ca", "canadapost-postescanada.ca", "postescanada.ca"),
         b("USPS", listOf("usps"), "usps.com"),
         b("UPS", listOf("ups"), "ups.com"),

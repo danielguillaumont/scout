@@ -35,11 +35,14 @@ import io.github.danielguillaumont.scout.ui.ScoutViewModel
 import io.github.danielguillaumont.scout.ui.screens.CheckInputScreen
 import io.github.danielguillaumont.scout.ui.screens.DesignSystemScreen
 import io.github.danielguillaumont.scout.ui.screens.EmergencyScreen
+import io.github.danielguillaumont.scout.ui.screens.FieldGuideScreen
 import io.github.danielguillaumont.scout.ui.screens.HomeScreen
 import io.github.danielguillaumont.scout.ui.screens.OnboardingScreen
 import io.github.danielguillaumont.scout.ui.screens.SAMPLE_SCAM
 import io.github.danielguillaumont.scout.ui.screens.SettingsScreen
 import io.github.danielguillaumont.scout.ui.screens.VerdictScreen
+import io.github.danielguillaumont.scout.ui.screens.WalkRecapScreen
+import io.github.danielguillaumont.scout.ui.screens.WalkScreen
 import io.github.danielguillaumont.scout.ui.screens.WhatNowScreen
 import io.github.danielguillaumont.scout.ui.theme.ScoutTheme
 import io.github.danielguillaumont.scout.util.Clipboard
@@ -55,6 +58,11 @@ object Routes {
     const val DESIGN = "design"
     const val WHAT_NOW = "whatnow/{verdict}"
     const val EMERGENCY = "emergency"
+    const val WALK = "walk"
+    const val WALK_RECAP = "walk/recap/{earned}"
+    const val GUIDE = "guide"
+
+    fun walkRecap(earned: Int) = "walk/recap/$earned"
 
     fun whatNow(verdict: Verdict) = "whatnow/${verdict.name}"
 }
@@ -126,6 +134,7 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
     val recent by vm.recent.collectAsStateWithLifecycle()
     val check by vm.check.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val walk by vm.walk.collectAsStateWithLifecycle()
     val shared by incoming.collectAsStateWithLifecycle()
 
     LaunchedEffect(shared) {
@@ -207,6 +216,10 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onQr = scanQr,
                 onEmergency = { nav.navigate(Routes.EMERGENCY) },
                 person = settings?.person,
+                walk = walk,
+                today = vm.today(),
+                onWalk = { nav.navigate(Routes.WALK) },
+                onGuide = { nav.navigate(Routes.GUIDE) },
             )
         }
         composable(Routes.CHECK) {
@@ -242,6 +255,38 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onEmergency = { nav.navigate(Routes.EMERGENCY) },
                 onAddPerson = { nav.navigate(Routes.SETTINGS) },
                 onDone = { nav.backHome(vm) },
+            )
+        }
+        composable(Routes.WALK) {
+            val today = remember { vm.todaysWalk() }
+            WalkScreen(
+                walk = today,
+                onBack = { nav.popBackStack() },
+                onFinish = { earned, spotted ->
+                    vm.finishWalk(earned, spotted)
+                    nav.navigate(Routes.walkRecap(earned)) { popUpTo(Routes.HOME) }
+                },
+            )
+        }
+        composable(Routes.WALK_RECAP) { entry ->
+            val fresh by vm.freshSightings.collectAsStateWithLifecycle()
+            WalkRecapScreen(
+                earned = entry.arguments?.getString("earned")?.toIntOrNull() ?: 0,
+                totalBiscuits = walk.biscuits,
+                streakDays = walk.streak.shown(vm.today()),
+                fresh = fresh,
+                spottedCount = walk.spotted.size,
+                onGuide = { nav.navigate(Routes.GUIDE) { popUpTo(Routes.HOME) } },
+                onHome = { nav.backHome(vm) },
+            )
+        }
+        composable(Routes.GUIDE) {
+            val wild by vm.wildCounts.collectAsStateWithLifecycle()
+            FieldGuideScreen(
+                spottedCounts = walk.spottedCounts,
+                wildCounts = wild,
+                scenarios = vm.walkContent.scenarios,
+                onBack = { nav.popBackStack() },
             )
         }
         composable(Routes.EMERGENCY) {

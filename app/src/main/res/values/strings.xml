@@ -263,4 +263,62 @@
     <string name="em_report_us_body">Report it to the FTC. If you lost money, call your local police too.</string>
     <string name="em_tell">Tell someone you trust</string>
     <string name="em_tell_body">You don\'t have to fix this alone.</string>
+
+    <!-- Daily Walk and Field Guide (puns allowed here) -->
+    <string name="walk_title">Daily Walk</string>
+    <string name="walk_ready">Your walk is ready. 5 messages, about 90 seconds.</string>
+    <string name="walk_done_today">Walk done today. Scout\'s happy. See you tomorrow!</string>
+    <string name="walk_start">Start the walk</string>
+    <string name="walk_again">Walk again</string>
+    <plurals name="walk_streak">
+        <item quantity="one">%d day streak</item>
+        <item quantity="other">%d day streak</item>
+    </plurals>
+    <string name="walk_streak_none">Start a streak today</string>
+    <string name="walk_question">Scam, real, or not sure?</string>
+    <string name="answer_scam">Scam</string>
+    <string name="answer_not_sure">Not sure</string>
+    <string name="answer_real">Real</string>
+    <string name="walk_right">Good nose!</string>
+    <string name="walk_careful">Careful is never wrong.</string>
+    <string name="walk_wrong">Tricky one!</string>
+    <string name="walk_was_scam">It was a scam.</string>
+    <string name="walk_was_real">It was real.</string>
+    <string name="walk_was_careful">Worth checking first.</string>
+    <string name="walk_point">Point it out: tap the red flag words.</string>
+    <string name="walk_found">Found %1$d of %2$d</string>
+    <string name="walk_not_that">Not that one. Keep sniffing!</string>
+    <string name="walk_show_me">Show me</string>
+    <string name="walk_next">Next message</string>
+    <string name="walk_finish">See my walk</string>
+    <string name="walk_message_count">Message %1$d of %2$d</string>
+    <string name="walk_recap_title">Walk done!</string>
+    <plurals name="walk_biscuits">
+        <item quantity="one">You earned %d Biscuit</item>
+        <item quantity="other">You earned %d Biscuits</item>
+    </plurals>
+    <string name="walk_total_biscuits">%d Biscuits in all</string>
+    <string name="walk_new_sightings">New in your Field Guide</string>
+    <string name="walk_back_home">Back home</string>
+    <string name="channel_sms">Text message</string>
+    <string name="channel_whatsapp">WhatsApp</string>
+    <string name="channel_email">Email</string>
+    <string name="channel_qr">QR code</string>
+    <string name="channel_marketplace">Marketplace chat</string>
+
+    <string name="guide_title">Scout\'s Field Guide</string>
+    <string name="guide_progress">You\'ve spotted %1$d of %2$d</string>
+    <string name="guide_intro">Find red flags on your walks to fill your guide, like a bird watcher.</string>
+    <string name="guide_locked">Not spotted yet. Keep walking!</string>
+    <string name="guide_locked_short">Not spotted</string>
+    <plurals name="guide_walk_count">
+        <item quantity="one">Spotted %d time on walks</item>
+        <item quantity="other">Spotted %d times on walks</item>
+    </plurals>
+    <plurals name="guide_wild_count">
+        <item quantity="one">Spotted in the wild %d time</item>
+        <item quantity="other">Spotted in the wild %d times</item>
+    </plurals>
+    <string name="guide_example">Example</string>
+    <string name="guide_wild_note">Gold edge: Scout found this in a real message you checked.</string>
 </resources>

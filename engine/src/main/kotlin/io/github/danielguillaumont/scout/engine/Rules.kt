@@ -51,6 +51,15 @@ object Rules {
     private val actionAsk =
         rx("""\b(click|tap|visit|go to|open|call|reply|text back|log ?in|sign ?in|follow (the|this) link|link below)\b""")
 
+    /**
+     * Payment diversion: "our bank details have changed", "pay the rent to my new account". The classic
+     * invoice and landlord fraud. The scorer treats it as a reason to check before paying.
+     */
+    val accountChange =
+        rx(
+            """\b((bank|banking|account|payment) (details|information|info) (have |has )?(changed|been updated)|(to|into) (my|our|the) new (bank )?account|new (bank|banking) (details|information|info))\b"""
+        )
+
     private fun problemOrAction(ctx: RuleContext) = ctx.has(problem) && (ctx.hasContactRoute || ctx.has(actionAsk) || ctx.has(payVerb))
 
     // Pressure
@@ -112,7 +121,7 @@ object Rules {
     )
     private val pr09 = anyOf(
         rx(
-            """\b(only \d+ (left|spots?|places|seats|remaining)|limited (time|spots?|offer|places)|while (stocks?|supplies) last|spots? (are )?filling (up )?fast|almost gone|ends (tonight|today|at midnight))\b"""
+            """\b(only \d+ (left|spots?|places|seats|remaining)|limited (time|spots?|offer|places)|while (stocks?|supplies) last|spots? (are )?filling (up )?fast|almost gone|ends (tonight|today|at midnight)|lots of (people|interest)|(many|other|lots of) (people|buyers) (want|are (interested|asking))|first come,? first served|(deposit|pay) (\$?\d+ )?to hold)\b"""
         ),
     )
     private val pr10 = Rule { ctx ->
@@ -206,9 +215,9 @@ object Rules {
             it.has(rx("""\b(disconnect\w*|shut ?off|cut off|overdue|unpaid|past due|final notice)\b""")) && (it.has(payVerb) || it.hasContactRoute)
         }
     private val subscription =
-        rx("""\b(netflix|amazon|prime|disney\+?|spotify|apple (id|music|tv)|itunes|hulu|crave|youtube premium|subscription|membership)\b""")
+        rx("""\b(netflix|amazon|prime|disney\+?|spotify|apple (id|music|tv)|itunes|hulu|crave|youtube premium|subscription|membership|geek squad|norton|mcafee|protection plan)\b""")
     private val pt09 = whenAlso(subscription) {
-        it.has(rx("""\b(payment (failed|declined|issue|problem|unsuccessful)|update (your )?(payment|billing|card)|suspend\w*|expired|on hold|unusual (sign-?in|activity)|locked|verify (your )?(account|identity|payment)|(will be|has been) (cancel+ed|suspended|paused))\b""")) &&
+        it.has(rx("""\b(payment (failed|declined|issue|problem|unsuccessful)|update (your )?(payment|billing|card)|suspend\w*|expired|on hold|unusual (sign-?in|activity)|locked|verify (your )?(account|identity|payment)|(will be|has been) (cancel+ed|suspended|paused)|(auto-?)?renewed for|to cancel)\b""")) &&
             (it.hasLink || it.has(actionAsk))
     }
     private val carrier =
@@ -216,7 +225,7 @@ object Rules {
             """\b(rogers|bell|telus|fido|koodo|virgin( plus| mobile)|freedom mobile|chatr|public mobile|verizon|at&t|at ?and ?t|t-?mobile|sprint|your carrier|sim card|your (phone|mobile|wireless) (plan|service|account|bill))\b"""
         )
     private val pt10 = whenAlso(carrier) {
-        it.has(rx("""\b(deactivat\w*|suspend\w*|block\w*|disconnect\w*|port(ed|ing)? out|reward points?|points? (expire|expiring)|verify|confirm|unpaid|overdue|bill (is )?due)\b""")) && it.hasContactRoute
+        it.has(rx("""\b(deactivat\w*|suspend\w*|block\w*|disconnect\w*|port(ed|ing)? out|reward points?|points? (expire|expiring)|verify|confirm|unpaid|overdue|bill (is )?due|upgrad\w*)\b""")) && (it.hasContactRoute || it.has(actionAsk))
     }
     private val jobCue =
         rx(
@@ -238,7 +247,7 @@ object Rules {
     private val pt12 = whenAlso(marketplace) {
         it.has(
             rx(
-                """\b(payment link|claim (your|the) (payment|money|funds)|receive (the |your )?(payment|money|funds)|verify (your )?(payment|account|email)|zelle|e-?transfer|cashier'?s (check|cheque)|money order|courier|paid more|extra (money|amount)|shipping (label|fee))\b"""
+                """\b(payment link|claim (your|the) (payment|money|funds)|receive (the |your )?(payment|money|funds)|verify (your )?(payment|account|email)|zelle|e-?transfer|cashier'?s (check|cheque)|money order|courier|paid more|extra (money|amount)|shipping (label|fee)|(talk|chat|text|message) (me )?on (whatsapp|telegram|signal)|my (number|cell) is)\b"""
             )
         )
     }
@@ -268,10 +277,11 @@ object Rules {
     private val pY03 =
         whenAlso(
             rx(
-                """\b(wire (transfer|the money|the funds|funds|it)|western union|moneygram|swift (code|transfer)|bank transfer|ria money)\b"""
+                """\b(wire (transfer|the money|the funds|funds|it|the payment|payment)|western union|moneygram|swift (code|transfer)|bank transfer|ria money""" +
+                    """|(bank|banking|account|payment) (details|information|info) (have |has )?(changed|been updated)|pay (the )?(rent|invoice|it|this) (to|into) (my|our|the) new (bank )?account)\b"""
             )
         ) {
-            it.has(payVerb) || it.has(rx("""\bwire\b"""))
+            it.has(payVerb) || it.has(rx("""\b(wire|rent|invoice)\b"""))
         }
     private val pY04 = whenAlso(rx("""\b(e-?transfer|interac|zelle|venmo|cash ?app|send (me|us) (the )?money)\b""")) {
         it.has(payVerb) && !it.has(rx("""\b(you('ve| have) received|deposited (to|into) your|has been deposited|auto-?deposit)\b"""))
@@ -315,7 +325,7 @@ object Rules {
     private val pY12 = Rule { ctx ->
         val ask = ctx.find(
             rx(
-                """\b((send|tell|give|read|share|forward|text|provide|confirm) (me|us|it to me|it to us)( back)?( the| that| your)?( \d-digit| six-digit| 6-digit| 4-digit| verification| security| one-time)? (code|otp|pin|passcode|password)|what('?s| is) the (\d-digit |6-digit )?(code|otp|pin)|(code|otp|pin) (you|that you) (just )?(got|received)|reply with (the|your) (code|otp|pin)|(read|tell) (it|them|the numbers) (back )?to me|we sent you a code.{0,40}(send|tell|share|reply))"""
+                """\b((send|tell|give|read|share|forward|text|provide|confirm) (me|us|it to me|it to us)( back)?( the| that| your)?( \d-digit| six-digit| 6-digit| 4-digit| verification| security| one-time)? (code|otp|pin|passcode|password)|what('?s| is) the (\d-digit |6-digit )?(code|otp|pin)|(code|otp|pin) (you|that you) (just )?(got|received)|reply with (the|your)( \d-digit| six-digit| 6-digit| verification| security| one-time)? (code|otp|pin)|(sent|texted) you a (\d-digit |six-digit |verification |security )?code (by mistake|by accident|accidentally)|(read|tell) (it|them|the numbers) (back )?to me|we sent you a code.{0,40}(send|tell|share|reply))"""
             ),
         )
         ask.takeIf { it.isNotEmpty() }
