@@ -1,5 +1,9 @@
 package io.github.danielguillaumont.scout.ui.screens
 
+import android.app.StatusBarManager
+import android.content.ComponentName
+import android.graphics.drawable.Icon
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,11 +27,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.danielguillaumont.scout.BuildConfig
+import io.github.danielguillaumont.scout.CheckTileService
 import io.github.danielguillaumont.scout.R
 import io.github.danielguillaumont.scout.data.MyPerson
 import io.github.danielguillaumont.scout.data.Settings
@@ -70,6 +76,8 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+
+        QuickTileCard()
 
         SectionTitle(stringResource(R.string.settings_person))
         PersonEditor(settings.person, onPerson)
@@ -144,6 +152,27 @@ fun PersonEditor(person: MyPerson?, onSave: (MyPerson?) -> Unit) {
                 LinkButton(stringResource(R.string.action_save), { onSave(MyPerson(name.trim(), phone.trim())) })
             }
             if (person != null) LinkButton(stringResource(R.string.action_remove), { onSave(null) })
+        }
+    }
+}
+
+/** Explains the Quick Settings tile; on Android 13+ the system can add it with one tap. */
+@Composable
+private fun QuickTileCard() {
+    val context = LocalContext.current
+    PaperCard {
+        Text(stringResource(R.string.settings_tile), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_tile_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (Build.VERSION.SDK_INT >= 33) {
+            LinkButton(stringResource(R.string.settings_tile_add), {
+                val sbm = context.getSystemService(StatusBarManager::class.java)
+                sbm?.requestAddTileService(
+                    ComponentName(context, CheckTileService::class.java),
+                    context.getString(R.string.tile_label),
+                    Icon.createWithResource(context, R.drawable.ic_stat_paw),
+                    context.mainExecutor,
+                ) { }
+            })
         }
     }
 }

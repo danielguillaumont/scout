@@ -404,4 +404,11 @@
     <string name="privacy_later_body">Family alerts are on the way. Only your family will be able to read them. They will never show the message.</string>
     <string name="privacy_no_tracking">No ads. No tracking. No accounts.</string>
     <string name="privacy_policy">Read the full privacy policy</string>
+
+    <!-- Quick Settings tile -->
+    <string name="tile_label">Check with Scout</string>
+    <string name="tile_subtitle">Checks what you copied</string>
+    <string name="settings_tile">Quick check from the top of your screen</string>
+    <string name="settings_tile_add">Add it</string>
+    <string name="settings_tile_body">Copy a message, swipe down from the top, and tap Check with Scout. Add the tile by tapping the pencil in that panel.</string>
 </resources>

@@ -80,11 +80,17 @@ sealed interface Incoming {
 
     /** The user tapped an On Watch alert. */
     data class Watch(val text: String) : Incoming
+
+    /** The Quick Settings tile: check what was copied, or let the user type if nothing was. */
+    data class Copied(val text: String?) : Incoming
 }
 
 class MainActivity : ComponentActivity() {
     private val vm: ScoutViewModel by viewModels()
     private val incoming = MutableStateFlow<Incoming?>(null)
+
+    /** Set by the Quick Settings tile; the clipboard can only be read once Scout has focus. */
+    private var readClipboardOnFocus = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,6 +104,14 @@ class MainActivity : ComponentActivity() {
                     ScoutNav(vm, s.onboarded, incoming)
                 }
             }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && readClipboardOnFocus) {
+            readClipboardOnFocus = false
+            incoming.value = Incoming.Copied(Clipboard.read(this))
         }
     }
 
@@ -126,6 +140,7 @@ class MainActivity : ComponentActivity() {
                     if (text.isNotEmpty()) incoming.value = Incoming.Text(text)
                 }
             }
+            CheckTileService.ACTION_CHECK_CLIPBOARD -> readClipboardOnFocus = true
             WatchAlerts.ACTION_OPEN -> {
                 intent.getStringExtra(WatchAlerts.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { incoming.value = Incoming.Watch(it) }
             }
@@ -158,6 +173,15 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
             is Incoming.Image -> {
                 vm.checkImage(s.uri)
                 nav.navigate(Routes.VERDICT) { launchSingleTop = true }
+                incoming.value = null
+            }
+            is Incoming.Copied -> {
+                if (s.text == null) {
+                    nav.navigate(Routes.CHECK) { launchSingleTop = true }
+                } else {
+                    vm.check(s.text, CheckSource.PASTE)
+                    nav.navigate(Routes.VERDICT) { launchSingleTop = true }
+                }
                 incoming.value = null
             }
             is Incoming.Watch -> {
