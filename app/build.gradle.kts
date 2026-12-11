@@ -43,6 +43,9 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    // Daily Walk content lives in /content as versioned JSON (PLAN.md F9) and ships as assets.
+    sourceSets["main"].assets.srcDirs("src/main/assets", "../content")
+
     lint {
         abortOnError = true
         warningsAsErrors = false

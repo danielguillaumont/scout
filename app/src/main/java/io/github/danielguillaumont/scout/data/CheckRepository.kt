@@ -2,6 +2,7 @@ package io.github.danielguillaumont.scout.data
 
 import io.github.danielguillaumont.scout.engine.Analysis
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class CheckRepository(private val dao: CheckDao) {
     fun recent(limit: Int = 20): Flow<List<CheckEntity>> = dao.recent(limit)
@@ -18,6 +19,11 @@ class CheckRepository(private val dao: CheckDao) {
                 text = if (keepText) analysis.input else null,
             ),
         )
+
+    /** How many real checks found each red flag. Samples are never saved, so they never count. */
+    fun wildCounts(): Flow<Map<String, Int>> = dao.allFlagIds().map { rows ->
+        rows.flatMap { it.split(',') }.filter { it.isNotBlank() }.groupingBy { it }.eachCount()
+    }
 
     suspend fun byId(id: Long): CheckEntity? = dao.byId(id)
 

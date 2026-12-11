@@ -10,6 +10,7 @@ import io.github.danielguillaumont.scout.data.CheckEntity
 import io.github.danielguillaumont.scout.data.CheckSource
 import io.github.danielguillaumont.scout.data.MyPerson
 import io.github.danielguillaumont.scout.data.Settings
+import io.github.danielguillaumont.scout.data.WalkProgress
 import io.github.danielguillaumont.scout.engine.Analysis
 import io.github.danielguillaumont.scout.engine.FlagHit
 import io.github.danielguillaumont.scout.engine.RedFlags
@@ -19,6 +20,9 @@ import io.github.danielguillaumont.scout.help.Region
 import io.github.danielguillaumont.scout.scan.ImageScan
 import io.github.danielguillaumont.scout.scan.ImageScanner
 import io.github.danielguillaumont.scout.ui.theme.Motion
+import io.github.danielguillaumont.scout.walk.DailyWalk
+import io.github.danielguillaumont.scout.walk.Scenario
+import io.github.danielguillaumont.scout.walk.WalkContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +60,30 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
 
     val recent: StateFlow<List<CheckEntity>> = scout.checks.recent()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val walk: StateFlow<WalkProgress> = scout.settings.walk
+        .stateIn(viewModelScope, SharingStarted.Eagerly, WalkProgress())
+
+    val wildCounts: StateFlow<Map<String, Int>> = scout.checks.wildCounts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** The Walk's 60 scenarios, read once from assets. */
+    val walkContent: WalkContent by lazy {
+        getApplication<Application>().assets.open("walk/scenarios.json").bufferedReader().use { WalkContent.parse(it.readText()) }
+    }
+
+    fun today(): Long = java.time.LocalDate.now().toEpochDay()
+
+    fun todaysWalk(): List<Scenario> = DailyWalk.pick(walkContent.scenarios, today())
+
+    private val _freshSightings = MutableStateFlow<Set<String>>(emptySet())
+
+    /** Flags spotted for the first time in the walk that just ended, for the recap. */
+    val freshSightings: StateFlow<Set<String>> = _freshSightings
+
+    fun finishWalk(earned: Int, spotted: Collection<String>) = viewModelScope.launch {
+        _freshSightings.value = scout.settings.finishWalk(today(), earned, spotted)
+    }
 
     private val _check = MutableStateFlow<CheckState>(CheckState.Idle)
     val check: StateFlow<CheckState> = _check.asStateFlow()

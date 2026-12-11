@@ -29,6 +29,8 @@ class HeuristicScorer : Scorer {
         if (PRETENDING in groups && (ctx.hasLink || PHONY_LINKS in groups)) z += 0.8
         if (PRETENDING in groups && PRESSURE in groups) z += 1.0
         if (groups.size >= 3) z += 0.7
+        // Paying a "new account" is worth checking by phone first, even with nothing else wrong.
+        if (hits.any { it.flag.id == "PY03" } && ctx.has(Rules.accountChange)) z += 1.6
         return z
     }
 
@@ -57,6 +59,8 @@ object Verdicts {
             "PY05" in ids -> "Uses the \"I paid too much\" trick."
             "PY01" in ids && (pretending || "PR02" in ids || "PR01" in ids) -> "Wants gift cards and pretends to be someone official."
             "PY12" in ids && (pretending || pressure) -> "Asks for a code sent to you."
+            "PT09" in ids && "PT04" in ids -> "A surprise charge that wants you to call for a refund."
+            "PY04" in ids && "PR09" in ids -> "Wants a deposit before you've seen the item."
             "PY07" in ids && pretending -> "Wants control of your device while pretending to help."
             "PY06" in ids && pretending -> "Asks for a fee while pretending to be a company."
             "PY02" in ids && (pretending || "PY09" in ids || "PR02" in ids) -> "Wants crypto with a fake story."

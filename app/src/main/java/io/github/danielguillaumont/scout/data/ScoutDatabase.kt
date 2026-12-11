@@ -47,6 +47,10 @@ interface CheckDao {
     @Query("SELECT * FROM checks")
     suspend fun all(): List<CheckEntity>
 
+    /** Every check's red flags, for the Field Guide's "spotted in the wild" counts. */
+    @Query("SELECT flagIds FROM checks")
+    fun allFlagIds(): Flow<List<String>>
+
     @Query("DELETE FROM checks")
     suspend fun deleteAll()
 

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import io.github.danielguillaumont.scout.R
 import io.github.danielguillaumont.scout.data.CheckEntity
 import io.github.danielguillaumont.scout.data.MyPerson
+import io.github.danielguillaumont.scout.data.WalkProgress
 import io.github.danielguillaumont.scout.engine.RedFlags
 import io.github.danielguillaumont.scout.engine.Verdict
 import io.github.danielguillaumont.scout.ui.components.LinkButton
@@ -58,6 +59,10 @@ fun HomeScreen(
     onQr: () -> Unit,
     onEmergency: () -> Unit,
     person: MyPerson? = null,
+    walk: WalkProgress = WalkProgress(),
+    today: Long = 0,
+    onWalk: () -> Unit = {},
+    onGuide: () -> Unit = {},
     extraActions: @Composable () -> Unit = {},
 ) {
     val simple = ScoutTheme.simple
@@ -101,6 +106,26 @@ fun HomeScreen(
         }
         extraActions()
         if (!simple) {
+            // BRAND §9: the Daily Walk card with the paw-print streak, then the Field Guide strip.
+            val walked = walk.streak.walkedToday(today)
+            PaperCard(onClick = onWalk) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Scout(if (walked) ScoutPose.WAG else ScoutPose.POINT, Modifier.size(64.dp), animate = false)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.walk_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            stringResource(if (walked) R.string.walk_done_today else R.string.walk_ready),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                StreakRow(walk.streak.shown(today))
+            }
+            PaperCard(onClick = onGuide) {
+                Text(stringResource(R.string.guide_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                GuideProgress(walk.spotted.size, RedFlags.all.size)
+            }
             SectionTitle(stringResource(R.string.home_recent))
             if (recent.isEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

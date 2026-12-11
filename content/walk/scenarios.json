@@ -1,0 +1,1029 @@
+{
+ "version": 1,
+ "scenarios": [
+  {
+   "id": "w001",
+   "channel": "SMS",
+   "from": "+1 (647) 555-0134",
+   "text": "CRA: Your tax refund of $489.20 is ready. Claim it within 24 hours at https://cra-refunds-canada.top/claim",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT02",
+     "phrase": "CRA"
+    },
+    {
+     "flag": "PR03",
+     "phrase": "Your tax refund of $489.20 is ready"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "within 24 hours"
+    },
+    {
+     "flag": "PL06",
+     "phrase": "cra-refunds-canada.top"
+    }
+   ],
+   "lesson": "The CRA never texts you a link to claim a refund. Refunds go to your bank or come by mail."
+  },
+  {
+   "id": "w002",
+   "channel": "SMS",
+   "from": "+1 (437) 555-0182",
+   "text": "Canada Post: Your parcel is on hold. Pay the $1.99 redelivery fee now: https://canadapost-redelivery.com/pay",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT03",
+     "phrase": "Canada Post"
+    },
+    {
+     "flag": "PY06",
+     "phrase": "$1.99 redelivery fee"
+    },
+    {
+     "flag": "PL01",
+     "phrase": "canadapost-redelivery.com"
+    }
+   ],
+   "lesson": "A tiny fee is the hook. They want your card number, not $1.99."
+  },
+  {
+   "id": "w003",
+   "channel": "WHATSAPP",
+   "from": "+44 7700 900123",
+   "text": "Hi Mum, I dropped my phone so this is my new number. Can you help me pay a bill today? I'll pay you back tomorrow x",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT06",
+     "phrase": "Hi Mum"
+    },
+    {
+     "flag": "PR04",
+     "phrase": "this is my new number"
+    },
+    {
+     "flag": "PY08",
+     "phrase": "I'll pay you back tomorrow"
+    }
+   ],
+   "lesson": "Call your child on their old number before you send anything."
+  },
+  {
+   "id": "w004",
+   "channel": "EMAIL",
+   "from": "RBC Security <alerts@rbc-secure-mail.com>",
+   "text": "RBC Royal Bank: We saw strange activity. Your account will be locked today unless you confirm your details at https://rbc-verify-account.xyz/login",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT01",
+     "phrase": "RBC Royal Bank"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "Your account will be locked"
+    },
+    {
+     "flag": "PL01",
+     "phrase": "rbc-verify-account.xyz"
+    }
+   ],
+   "lesson": "Banks don't lock you out by email. Open your bank's app yourself to check."
+  },
+  {
+   "id": "w005",
+   "channel": "SMS",
+   "from": "+1 (416) 555-0147",
+   "text": "Hi, this is Mark, your manager. I'm in a meeting. I need 5 Google Play gift cards for a client today. Keep this between us for now.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT05",
+     "phrase": "this is Mark, your manager"
+    },
+    {
+     "flag": "PY01",
+     "phrase": "Google Play gift cards"
+    },
+    {
+     "flag": "PR05",
+     "phrase": "Keep this between us"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "today"
+    }
+   ],
+   "lesson": "Bosses don't buy client gifts with gift cards, and they don't ask you to keep it secret."
+  },
+  {
+   "id": "w006",
+   "channel": "SMS",
+   "from": "+1 (201) 555-0119",
+   "text": "E-ZPass: You have an unpaid toll of $4.15. Pay by tonight to avoid a $50 late fee: https://ezpass-paytoll.vip",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PY11",
+     "phrase": "unpaid toll of $4.15"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "$50 late fee"
+    },
+    {
+     "flag": "PL05",
+     "phrase": "ezpass-paytoll.vip"
+    }
+   ],
+   "lesson": "Toll agencies don't text links to pay. Check your account on their real website."
+  },
+  {
+   "id": "w007",
+   "channel": "SMS",
+   "from": "+1 (905) 555-0163",
+   "text": "Rogers: We are upgrading your SIM card. Reply with the 6-digit code we just sent you to keep your service.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT10",
+     "phrase": "Rogers"
+    },
+    {
+     "flag": "PY12",
+     "phrase": "Reply with the 6-digit code"
+    }
+   ],
+   "lesson": "A code sent to you is for you only. Anyone who asks for it wants into your account."
+  },
+  {
+   "id": "w008",
+   "channel": "EMAIL",
+   "from": "Microsoft Support <support@ms-helpdesk.net>",
+   "text": "Microsoft Support: We found a virus on your computer. Call us at 1-888-555-0199 and install AnyDesk so a technician can fix it.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT04",
+     "phrase": "Microsoft Support"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "We found a virus on your computer"
+    },
+    {
+     "flag": "PY07",
+     "phrase": "install AnyDesk"
+    }
+   ],
+   "lesson": "Microsoft won't contact you about a virus. Never let a stranger control your screen."
+  },
+  {
+   "id": "w009",
+   "channel": "SMS",
+   "from": "+1 (613) 555-0175",
+   "text": "RCMP: There is a warrant for your arrest for tax fraud. To avoid jail, pay the fine in Bitcoin at the ATM today.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT07",
+     "phrase": "RCMP"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "warrant for your arrest"
+    },
+    {
+     "flag": "PY02",
+     "phrase": "Bitcoin"
+    }
+   ],
+   "lesson": "Police never take payment by Bitcoin. Hang up and call your local police."
+  },
+  {
+   "id": "w010",
+   "channel": "SMS",
+   "from": "+1 (416) 555-0108",
+   "text": "Hydro One: Your power will be cut off in 30 minutes. Pay $342 now by Interac e-Transfer to avoid this.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT08",
+     "phrase": "Hydro One"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "in 30 minutes"
+    },
+    {
+     "flag": "PY04",
+     "phrase": "Interac e-Transfer"
+    }
+   ],
+   "lesson": "Utilities warn you by mail first, many times. Call the number on your bill."
+  },
+  {
+   "id": "w011",
+   "channel": "EMAIL",
+   "from": "Netflix <billing@netflix-account-help.com>",
+   "text": "Netflix: Your payment was declined and your membership is on hold. Update your card here: https://netflix-billing-update.com",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT09",
+     "phrase": "Netflix"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "your membership is on hold"
+    },
+    {
+     "flag": "PL05",
+     "phrase": "netflix-billing-update.com"
+    }
+   ],
+   "lesson": "Open the Netflix app yourself to check your account. Don't use the email's link."
+  },
+  {
+   "id": "w012",
+   "channel": "WHATSAPP",
+   "from": "+1 (514) 555-0128",
+   "text": "Hi! We saw your resume. Remote job, $450 a day, no experience needed. You just need to buy the $89 starter kit. Add me on Telegram to start.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT11",
+     "phrase": "Remote job, $450 a day, no experience needed"
+    },
+    {
+     "flag": "PY10",
+     "phrase": "buy the $89 starter kit"
+    },
+    {
+     "flag": "PR12",
+     "phrase": "Add me on Telegram"
+    }
+   ],
+   "lesson": "Real jobs pay you. They never ask you to pay to start."
+  },
+  {
+   "id": "w013",
+   "channel": "MARKETPLACE",
+   "from": "Buyer: Jordan",
+   "text": "I sent you $900 for the couch by mistake instead of $300. I paid too much! Please send back $600 by e-Transfer right away.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT12",
+     "phrase": "for the couch"
+    },
+    {
+     "flag": "PY05",
+     "phrase": "I paid too much"
+    },
+    {
+     "flag": "PY04",
+     "phrase": "e-Transfer"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "right away"
+    }
+   ],
+   "lesson": "The first payment is fake or will bounce. Never send back an overpayment."
+  },
+  {
+   "id": "w014",
+   "channel": "WHATSAPP",
+   "from": "CryptoMentor Lisa",
+   "text": "I am a crypto expert. Join my group and get guaranteed 30% profit every week. Just deposit USDT to start.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT13",
+     "phrase": "I am a crypto expert"
+    },
+    {
+     "flag": "PY09",
+     "phrase": "guaranteed 30% profit every week"
+    },
+    {
+     "flag": "PY02",
+     "phrase": "USDT"
+    }
+   ],
+   "lesson": "No one can guarantee profit. Guaranteed returns are always a scam."
+  },
+  {
+   "id": "w015",
+   "channel": "WHATSAPP",
+   "from": "Daniel (Engineer)",
+   "text": "My love, I have never felt this way about anyone. I am stuck at customs and they will keep my things. Please send $2,000 by Western Union.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR06",
+     "phrase": "My love, I have never felt this way"
+    },
+    {
+     "flag": "PR07",
+     "phrase": "I am stuck at customs"
+    },
+    {
+     "flag": "PY03",
+     "phrase": "Western Union"
+    }
+   ],
+   "lesson": "Someone you've never met in person who needs money for an emergency is a scammer."
+  },
+  {
+   "id": "w016",
+   "channel": "SMS",
+   "from": "+1 (780) 555-0190",
+   "text": "Congratulations! You have been specially selected to win a free iPhone 17. Claim your prize now: https://win-free-iphone.click",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR08",
+     "phrase": "specially selected"
+    },
+    {
+     "flag": "PR03",
+     "phrase": "win a free iPhone 17"
+    },
+    {
+     "flag": "PL06",
+     "phrase": "win-free-iphone.click"
+    }
+   ],
+   "lesson": "You can't win a contest you never entered."
+  },
+  {
+   "id": "w017",
+   "channel": "EMAIL",
+   "from": "Mega Deals <deals@megadeals-outlet.shop>",
+   "text": "Only 2 left at this price! Sale ends in 10 minutes. Order now at https://megadeals-outlet.shop",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR09",
+     "phrase": "Only 2 left at this price"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "Sale ends in 10 minutes"
+    },
+    {
+     "flag": "PL06",
+     "phrase": "megadeals-outlet.shop"
+    }
+   ],
+   "lesson": "Countdown timers on unknown shops are there to stop you checking reviews."
+  },
+  {
+   "id": "w018",
+   "channel": "EMAIL",
+   "from": "Unknown sender",
+   "text": "I recorded you through your webcam. Pay $500 in Bitcoin or I send the video to all your contacts.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR10",
+     "phrase": "I send the video to all your contacts"
+    },
+    {
+     "flag": "PY02",
+     "phrase": "Bitcoin"
+    }
+   ],
+   "lesson": "This is sent to millions of people. They have no video. Don't pay and don't reply."
+  },
+  {
+   "id": "w019",
+   "channel": "WHATSAPP",
+   "from": "+1 (604) 555-0155",
+   "text": "Is this you in this video?? https://bit.ly/3xVid0",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR11",
+     "phrase": "Is this you in this video??"
+    },
+    {
+     "flag": "PL02",
+     "phrase": "https://bit.ly/3xVid0"
+    }
+   ],
+   "lesson": "This bait leads to a fake login page that steals your account."
+  },
+  {
+   "id": "w020",
+   "channel": "SMS",
+   "from": "+1 (289) 555-0111",
+   "text": "Hi, is this Jessica? It's Kevin from the yoga class. Lovely to meet you the other day!",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR13",
+     "phrase": "is this Jessica? It's Kevin from the yoga class"
+    }
+   ],
+   "lesson": "A friendly wrong number is often the start of a long scam. Don't start chatting."
+  },
+  {
+   "id": "w021",
+   "channel": "SMS",
+   "from": "+1 (416) 555-0172",
+   "text": "TD Fraud Department: Hackers are in your account. Move your savings to a safe account we set up for you. Call us now.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT01",
+     "phrase": "TD Fraud Department"
+    },
+    {
+     "flag": "PY13",
+     "phrase": "Move your savings to a safe account"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "Hackers are in your account"
+    }
+   ],
+   "lesson": "A bank will never ask you to move money to keep it safe."
+  },
+  {
+   "id": "w022",
+   "channel": "QR",
+   "from": "Sticker on a parking meter",
+   "text": "SCAN TO PAY PARKING - Pay by phone. Log in to pay: https://paybyphone-ca.top/login",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PL11",
+     "phrase": "Log in to pay"
+    },
+    {
+     "flag": "PL05",
+     "phrase": "paybyphone-ca.top"
+    }
+   ],
+   "lesson": "Fake QR stickers on meters are common. Use the city's real app instead."
+  },
+  {
+   "id": "w023",
+   "channel": "QR",
+   "from": "Card left on your door",
+   "text": "UPS: Sorry we missed you! Scan to reschedule your delivery: https://ups-reschedule.help",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT03",
+     "phrase": "Scan to reschedule your delivery"
+    },
+    {
+     "flag": "PL06",
+     "phrase": "ups-reschedule.help"
+    }
+   ],
+   "lesson": "Couriers leave a tracking number. Type it into their real website yourself."
+  },
+  {
+   "id": "w024",
+   "channel": "EMAIL",
+   "from": "PayPal <service@paypal-secure-alerts.com>",
+   "text": "PayPal: Unusual sign-in on your account. Review it now: https://paypaI.com/secure",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PL04",
+     "phrase": "paypaI.com"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "Unusual sign-in on your account"
+    }
+   ],
+   "lesson": "Look closely: that's a capital I, not an L. Scammers swap letters that look alike."
+  },
+  {
+   "id": "w025",
+   "channel": "SMS",
+   "from": "+1 (647) 555-0161",
+   "text": "Amazon: Your account was used on a new device. If this wasn't you, sign in at https://amazon-account-help.net/verify",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT09",
+     "phrase": "Amazon"
+    },
+    {
+     "flag": "PL05",
+     "phrase": "amazon-account-help.net"
+    }
+   ],
+   "lesson": "Amazon's site is amazon.ca or amazon.com. Anything else with \"amazon\" in it isn't theirs."
+  },
+  {
+   "id": "w026",
+   "channel": "EMAIL",
+   "from": "Scotiabank <notice@scotia-notice.com>",
+   "text": "Scotiabank: Confirm your identity to keep online banking: http://185.234.72.19/scotia/login",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT01",
+     "phrase": "Scotiabank"
+    },
+    {
+     "flag": "PL13",
+     "phrase": "185.234.72.19"
+    }
+   ],
+   "lesson": "Real websites use names. A link made of numbers hides who owns it."
+  },
+  {
+   "id": "w027",
+   "channel": "EMAIL",
+   "from": "IT Help Desk <it-desk@office-mail.co>",
+   "text": "Your Microsoft 365 password expires today. Keep your current password here: https://office365-keep-password.com",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PL09",
+     "phrase": "Keep your current password here"
+    },
+    {
+     "flag": "PL03",
+     "phrase": "office365-keep-password.com"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "expires today"
+    }
+   ],
+   "lesson": "A site asking for your password that was made last week is a trap. Scout's server can check a site's age."
+  },
+  {
+   "id": "w028",
+   "channel": "SMS",
+   "from": "+1 (437) 555-0140",
+   "text": "Your order is delayed. Track it here: https://tinyurl.com/2p8kz4x",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PL02",
+     "phrase": "https://tinyurl.com/2p8kz4x"
+    },
+    {
+     "flag": "PL08",
+     "phrase": "Track it here"
+    }
+   ],
+   "lesson": "Short links can bounce through many sites before the scam page. You can't see where they end."
+  },
+  {
+   "id": "w029",
+   "channel": "SMS",
+   "from": "+1 (204) 555-0193",
+   "text": "DHL: To receive your parcel you must install our app: https://dhl-track.app/DHL.apk",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT03",
+     "phrase": "DHL"
+    },
+    {
+     "flag": "PL10",
+     "phrase": "install our app"
+    }
+   ],
+   "lesson": "Apps from a text link can read your messages and codes. Only install from the Play Store."
+  },
+  {
+   "id": "w030",
+   "channel": "MARKETPLACE",
+   "from": "Buyer: Alex",
+   "text": "Is this still available? I'm interested. Let's talk on WhatsApp, my number is 555-0177.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR12",
+     "phrase": "Let's talk on WhatsApp"
+    }
+   ],
+   "lesson": "Moving off the app removes the marketplace's protection. Keep chats on the app."
+  },
+  {
+   "id": "w031",
+   "channel": "EMAIL",
+   "from": "Accounts <billing@supplier-invoices.co>",
+   "text": "Invoice update: our bank details have changed. Please wire the payment to the new account today.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PY03",
+     "phrase": "wire the payment to the new account"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "today"
+    }
+   ],
+   "lesson": "Changed bank details by email is a classic trick. Call the supplier on a number you already have."
+  },
+  {
+   "id": "w032",
+   "channel": "MARKETPLACE",
+   "from": "Seller: Sam",
+   "text": "Lots of people want this PS5. Send a $100 deposit by e-Transfer to hold it and it's yours.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PY04",
+     "phrase": "Send a $100 deposit by e-Transfer"
+    },
+    {
+     "flag": "PR09",
+     "phrase": "Lots of people want this"
+    }
+   ],
+   "lesson": "Never pay a deposit before you see the item in person."
+  },
+  {
+   "id": "w033",
+   "channel": "WHATSAPP",
+   "from": "+1 (343) 555-0104",
+   "text": "Hi, I sent you a 6-digit code by mistake. Can you send it back to me please?",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PY12",
+     "phrase": "Can you send it back to me"
+    }
+   ],
+   "lesson": "That code lets them take over your WhatsApp. Never share it."
+  },
+  {
+   "id": "w034",
+   "channel": "EMAIL",
+   "from": "Geek Squad <invoice@geeksquad-renewal.org>",
+   "text": "Your Geek Squad plan renewed for $399.99. To cancel and get a refund, call 1-888-555-0123 today.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT09",
+     "phrase": "Your Geek Squad plan renewed for $399.99"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "today"
+    }
+   ],
+   "lesson": "The big charge scares you into calling. The \"refund\" call ends with them on your computer."
+  },
+  {
+   "id": "w035",
+   "channel": "SMS",
+   "from": "+1 (306) 555-0187",
+   "text": "Service Canada: Your SIN has been suspended due to suspicious activity. Press 1 to speak to an officer.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT02",
+     "phrase": "Service Canada"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "Your SIN has been suspended"
+    }
+   ],
+   "lesson": "SINs don't get suspended. Hang up and call Service Canada yourself."
+  },
+  {
+   "id": "w036",
+   "channel": "SMS",
+   "from": "+1 (587) 555-0160",
+   "text": "Your Apple ID was locked. Verify now at https://apple-id-verify.support or lose your photos.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT09",
+     "phrase": "Your Apple ID was locked"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "lose your photos"
+    },
+    {
+     "flag": "PL05",
+     "phrase": "apple-id-verify.support"
+    }
+   ],
+   "lesson": "Apple's site is apple.com. Check your account in Settings instead."
+  },
+  {
+   "id": "w037",
+   "channel": "EMAIL",
+   "from": "Prize Team <win@lucky-draw.club>",
+   "text": "You won $1,000,000 in the international lottery! Pay a $250 processing fee to release your winnings.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR03",
+     "phrase": "You won $1,000,000"
+    },
+    {
+     "flag": "PY06",
+     "phrase": "Pay a $250 processing fee"
+    }
+   ],
+   "lesson": "Real prizes don't charge a fee to release them."
+  },
+  {
+   "id": "w038",
+   "channel": "SMS",
+   "from": "+1 (902) 555-0115",
+   "text": "Bell: You have a credit of $86.40 on your account. Get it today at https://bell-refund.online",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT10",
+     "phrase": "Bell"
+    },
+    {
+     "flag": "PR03",
+     "phrase": "You have a credit of $86.40"
+    },
+    {
+     "flag": "PL06",
+     "phrase": "bell-refund.online"
+    }
+   ],
+   "lesson": "A surprise credit with a link is bait. Check your bill in the real app."
+  },
+  {
+   "id": "w039",
+   "channel": "WHATSAPP",
+   "from": "Grandson (new number)",
+   "text": "Grandma it's me. I'm in trouble and need $3,000 for bail. Please don't tell mom.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT06",
+     "phrase": "Grandma it's me"
+    },
+    {
+     "flag": "PR07",
+     "phrase": "I'm in trouble and need $3,000 for bail"
+    },
+    {
+     "flag": "PR05",
+     "phrase": "don't tell mom"
+    }
+   ],
+   "lesson": "Call your grandchild on their real number, or call their parents."
+  },
+  {
+   "id": "w040",
+   "channel": "SMS",
+   "from": "+1 (416) 555-0136",
+   "text": "Ontario 407 ETR: Final notice for unpaid tolls. Pay now: https://407etr-ontario.cc",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PY11",
+     "phrase": "unpaid tolls"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "Final notice"
+    },
+    {
+     "flag": "PL05",
+     "phrase": "407etr-ontario.cc"
+    }
+   ],
+   "lesson": "Check your toll account on the real website, not from a text."
+  },
+  {
+   "id": "w041",
+   "channel": "SMS",
+   "from": "+1 (647) 555-0121",
+   "text": "Amaz​on: Your account is on hold. Confirm your card at https://amzn-help.co",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PL12",
+     "phrase": "Amaz​on"
+    },
+    {
+     "flag": "PT09",
+     "phrase": "Your account is on hold"
+    },
+    {
+     "flag": "PL05",
+     "phrase": "amzn-help.co"
+    }
+   ],
+   "lesson": "There's a hidden character inside \"Amazon\" to sneak past filters. Real companies don't do that."
+  },
+  {
+   "id": "w042",
+   "channel": "EMAIL",
+   "from": "CIBC <alerts@cibc-online-alerts.com>",
+   "text": "CIBC: Sign in to stop the $1,200 transfer: [https://www.cibc.com](https://cibc-login.top)",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PL07",
+     "phrase": "[https://www.cibc.com]"
+    },
+    {
+     "flag": "PT01",
+     "phrase": "CIBC"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "stop the $1,200 transfer"
+    }
+   ],
+   "lesson": "The link shows cibc.com but really goes somewhere else. Scout shows where links really go."
+  },
+  {
+   "id": "w043",
+   "channel": "SMS",
+   "from": "+1 (416) 555-0179",
+   "text": "Hi Dad, new number! Save this one.",
+   "answer": "NOT_SURE",
+   "tells": [
+    {
+     "flag": "PR04",
+     "phrase": "new number"
+    }
+   ],
+   "lesson": "Could be real. Call your kid on their old number, or ask something only they would know."
+  },
+  {
+   "id": "w044",
+   "channel": "EMAIL",
+   "from": "Your landlord <landlord.mike@gmail.com>",
+   "text": "Hi, starting this month please pay rent to my new account. I'll send the details.",
+   "answer": "NOT_SURE",
+   "tells": [
+    {
+     "flag": "PY03",
+     "phrase": "pay rent to my new account"
+    }
+   ],
+   "lesson": "Call your landlord on the number you already have before changing anything."
+  },
+  {
+   "id": "w045",
+   "channel": "SMS",
+   "from": "Google",
+   "text": "G-482913 is your Google verification code. Don't share it with anyone.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A code you asked for, with a warning not to share it, is normal."
+  },
+  {
+   "id": "w046",
+   "channel": "EMAIL",
+   "from": "Amazon.ca <shipment-tracking@amazon.ca>",
+   "text": "Your Amazon order has shipped and will arrive Tuesday. Track it at https://www.amazon.ca/orders",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "The link goes to amazon.ca, Amazon's real site, and nothing asks for money."
+  },
+  {
+   "id": "w047",
+   "channel": "SMS",
+   "from": "Smile Dental",
+   "text": "Reminder: your dentist appointment is tomorrow at 2:30 pm. Reply C to confirm.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A normal reminder. No link, no payment, no pressure."
+  },
+  {
+   "id": "w048",
+   "channel": "WHATSAPP",
+   "from": "Priya",
+   "text": "Are we still on for dinner at 7? I'll bring dessert.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A friend you know, asking nothing risky."
+  },
+  {
+   "id": "w049",
+   "channel": "SMS",
+   "from": "Shoppers Drug Mart",
+   "text": "Your prescription is ready for pickup at our Main St store.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "Real pharmacies send reminders like this, with no link or payment."
+  },
+  {
+   "id": "w050",
+   "channel": "SMS",
+   "from": "Canada Post",
+   "text": "Your parcel was delivered to your community mailbox.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A delivery update with no link and no fee is normal."
+  },
+  {
+   "id": "w051",
+   "channel": "SMS",
+   "from": "Uber",
+   "text": "Your Uber code is 4821. Never share this code.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A code you asked for is fine. Just don't give it to anyone."
+  },
+  {
+   "id": "w052",
+   "channel": "EMAIL",
+   "from": "Oak Park School",
+   "text": "Reminder: picture day is Thursday. Wear something blue!",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "Nothing to click, pay or share."
+  },
+  {
+   "id": "w053",
+   "channel": "MARKETPLACE",
+   "from": "Buyer: Taylor",
+   "text": "Hi, is the bike still available? I can pick it up Saturday and pay cash.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "Meeting in person and paying cash is how good buyers act. Meet in a public place."
+  },
+  {
+   "id": "w054",
+   "channel": "WHATSAPP",
+   "from": "Mom",
+   "text": "Can you grab milk on the way home? Thanks!",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "Your mom, on her usual number, asking for milk."
+  },
+  {
+   "id": "w055",
+   "channel": "EMAIL",
+   "from": "TD <noreply@td.com>",
+   "text": "Your monthly statement is ready. Sign in to the TD app to view it.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "It tells you to open the app yourself, with no link. That's what real banks do."
+  },
+  {
+   "id": "w056",
+   "channel": "QR",
+   "from": "Poster at the bus stop",
+   "text": "Scan for live arrival times: https://www.ttc.ca/routes",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "The link goes to ttc.ca, the real transit site, and it doesn't ask you to log in or pay."
+  },
+  {
+   "id": "w057",
+   "channel": "SMS",
+   "from": "Purolator",
+   "text": "Your package is out for delivery today.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A delivery update with no link and no fee."
+  },
+  {
+   "id": "w058",
+   "channel": "EMAIL",
+   "from": "Bean There Cafe",
+   "text": "Thanks for applying to the barista role. Can you come in for an interview on Tuesday at 3?",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A real job asks to meet you. It doesn't ask for money."
+  },
+  {
+   "id": "w059",
+   "channel": "WHATSAPP",
+   "from": "Dad",
+   "text": "Landed! See you at baggage claim.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A family member on their usual number, asking for nothing."
+  },
+  {
+   "id": "w060",
+   "channel": "SMS",
+   "from": "Visa",
+   "text": "Purchase of $42.10 at METRO on your card. If you don't know it, call the number on the back of your card.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "It tells you to call the number on your card, not a number in the text. That's a good sign."
+  }
+ ]
+}

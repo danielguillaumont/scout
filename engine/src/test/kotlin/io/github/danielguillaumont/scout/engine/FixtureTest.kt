@@ -34,6 +34,13 @@ class FixtureTest {
             LIKELY_SCAM,
             setOf("PR04", "PR05", "PY01")
         ),
+        // Found by the Daily Walk agreement test (M8).
+        Case("Rogers: We are upgrading your SIM card. Reply with the 6-digit code we just sent you to keep your service.", LIKELY_SCAM, setOf("PT10", "PY12")),
+        Case("Hi, I sent you a 6-digit code by mistake. Can you send it back to me please?", BE_CAREFUL, setOf("PY12")),
+        Case("Invoice update: our bank details have changed. Please wire the payment to the new account today.", BE_CAREFUL, setOf("PY03")),
+        Case("Lots of people want this PS5. Send a \$100 deposit by e-Transfer to hold it and it's yours.", LIKELY_SCAM, setOf("PY04", "PR09")),
+        Case("Your Geek Squad plan renewed for \$399.99. To cancel and get a refund, call 1-888-555-0123 today.", LIKELY_SCAM, setOf("PT04", "PT09")),
+        Case("Is this still available? I'm interested. Let's talk on WhatsApp, my number is 555-0177.", BE_CAREFUL, setOf("PR12", "PT12")),
         // The "Hi Mum" scam opens with just a new number; the ask comes in a later text. Checking on the old number is right.
         Case("Mom it's me, I got a new phone so save this number! See you Sunday for lunch.", BE_CAREFUL, setOf("PR04")),
         Case(
@@ -195,6 +202,8 @@ class FixtureTest {
         Case("Your Amazon order #112-4432 has shipped and will arrive Tuesday. Track it at https://www.amazon.ca/orders", NO_RED_FLAGS),
         Case("Hey are we still on for dinner at 7? I'll bring dessert.", NO_RED_FLAGS),
         Case("Grandma it's me! Thanks for the birthday card, love you.", NO_RED_FLAGS),
+        Case("Reminder: rent is due on the 1st. Same account as always, thanks!", NO_RED_FLAGS),
+        Case("Is the bike still available? I can pick it up Saturday and pay cash.", NO_RED_FLAGS),
         Case("Reminder: your dentist appointment is tomorrow at 2:30 pm. Reply C to confirm.", NO_RED_FLAGS),
         Case(
             "RBC: You've received an Interac e-Transfer from JANE DOE for \$40.00 and it has been deposited into your account.",
