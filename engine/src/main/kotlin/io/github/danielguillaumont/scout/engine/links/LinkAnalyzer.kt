@@ -39,7 +39,7 @@ object LinkAnalyzer {
         "secure", "security", "login", "logon", "signin", "verify", "verification", "account", "update", "support",
         "help", "service", "auth", "confirm", "billing", "pay", "payment", "refund", "alert", "online", "web", "recover",
         "unlock", "deliver", "redeliver", "track", "parcel", "package", "wallet", "id", "renew", "claim", "reward",
-        "bonus", "gift", "free", "prize", "winner", "giveaway", "promo", "robux", "vbucks", "airdrop", "check", "notice", "case", "tax", "my", "portal", "access", "info", "center", "centre", "team",
+        "bonus", "gift", "free", "prize", "winner", "giveaway", "promo", "deposit", "funds", "money", "robux", "vbucks", "airdrop", "check", "notice", "case", "tax", "my", "portal", "access", "info", "center", "centre", "team",
         // A country tag glued to a brand (paybyphone-ca, cra-refunds-canada) is a common disguise.
         "ca", "us", "canada", "usa",
     )

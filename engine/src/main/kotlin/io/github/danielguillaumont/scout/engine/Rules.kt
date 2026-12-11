@@ -46,7 +46,7 @@ object Rules {
     // Shared vocabulary
     private val payVerb = rx("""\b(pay|paid|payment|send|sent|deposit|transfer|buy|purchase|load|wire|top ?up|cash ?out)\b""")
     private val problem = rx(
-        """\b(suspend\w*|locked|lock(ed)? out|block(ed)?|unusual|suspicious|verify|verification|confirm|update (your|payment|billing|details|information|account|info)|failed|declined|expired?|held|on hold|unpaid|outstanding|owe|overdue|refund|reactivate|restore|security alert|limited|restricted|log ?in|sign ?in|re-?deliver\w*|missed delivery|customs|penalt\w*|fine|deactivat\w*|disabled|compromised|unauthori[sz]ed)\b"""
+        """\b(suspend\w*|locked|lock(ed)? out|block(ed)?|unusual|suspicious|verify|verification|confirm|update (your|payment|billing|details|information|account|info)|failed|declined|expired?|held|on hold|unpaid|outstanding|owe|overdue|refund|reactivate|restore|security alert|limited|restricted|log ?in|sign ?in|re-?deliver\w*|missed delivery|customs|penalt\w*|fine|deactivat\w*|disabled|compromised|unauthori[sz]ed|fraud (alert|team|department|unit)|did you (make|attempt|authori[sz]e))\b"""
     )
     private val actionAsk =
         rx("""\b(click|tap|visit|go to|open|call|reply|text back|log ?in|sign ?in|follow (the|this) link|link below)\b""")
@@ -55,6 +55,12 @@ object Rules {
      * Payment diversion: "our bank details have changed", "pay the rent to my new account". The classic
      * invoice and landlord fraud. The scorer treats it as a reason to check before paying.
      */
+    /** "If you didn't make this purchase, call ..." The refund call-back trick. */
+    val callBack =
+        rx(
+            """\b(if (this was not you|this wasn'?t you|you (did not|didn'?t|do not|don'?t) (make|place|authori[sz]e|recogni[sz]e|request|order)( (this|the) (purchase|order|charge|payment))?)|to (cancel|dispute) (this|the|your) (order|purchase|charge|payment|transaction))\b"""
+        )
+
     val accountChange =
         rx(
             """\b((bank|banking|account|payment) (details|information|info) (have |has )?(changed|been updated)|(to|into) (my|our|the) new (bank )?account|new (bank|banking) (details|information|info))\b"""
@@ -78,7 +84,7 @@ object Rules {
     ) { true }
     private val pr03 = anyOf(
         rx(
-            """\b(you('ve| have)? (won|been selected)|winner|congratulations|claim (your|the) (prize|reward|gift|refund|money|funds)|free (gift|iphone|ipad|reward|money)|unclaimed (refund|funds|prize|money)|cash prize|lottery|jackpot|eligible for (a|your) (refund|rebate|payment|grant)|tax refund|you('re| are) owed)\b"""
+            """\b(you('ve| have)? (won|been selected)|winner|congratulations|claim (your|the) (prize|reward|gift|refund|money|funds)|free (gift|iphone|ipad|reward|money)|unclaimed (refund|funds|prize|money)|cash prize|lottery|jackpot|eligible for (a|your) (refund|rebate|payment|grant)|tax refund|you('re| are) owed|(loan|debt) (forgiveness|relief|cancel+ation)|eligible for (forgiveness|relief|compensation|a (loan|grant|settlement)))\b"""
         ),
     )
     private val newNumber =
@@ -121,7 +127,7 @@ object Rules {
     )
     private val pr09 = anyOf(
         rx(
-            """\b(only \d+ (left|spots?|places|seats|remaining)|limited (time|spots?|offer|places)|while (stocks?|supplies) last|spots? (are )?filling (up )?fast|almost gone|ends (tonight|today|at midnight)|lots of (people|interest)|(many|other|lots of) (people|buyers) (want|are (interested|asking))|first come,? first served|(deposit|pay) (\$?\d+ )?to hold)\b"""
+            """\b((only )?(\d+|a few|a handful of) (spots?|places|seats) (left|remaining)|only \d+ (left|remaining)|limited (time|spots?|offer|places)|while (stocks?|supplies) last|spots? (are )?filling (up )?fast|almost gone|ends (tonight|today|at midnight)|lots of (people|interest)|(many|other|lots of) (people|buyers) (want|are (interested|asking))|first come,? first served|(deposit|pay) (\$?\d+ )?to hold)\b"""
         ),
     )
     private val pr10 = Rule { ctx ->
@@ -157,7 +163,7 @@ object Rules {
     // Pretending
     private val bank =
         rx(
-            """\b(bank|banking|rbc|royal bank|td bank|td canada trust|scotia ?bank|bmo|cibc|desjardins|tangerine|simplii|national bank|chase|wells fargo|bank of america|bofa|citi ?bank|capital one|hsbc|us bank|visa|mastercard|amex|american express|paypal|credit card|debit card|online banking)\b"""
+            """\b(td|bank|banking|rbc|royal bank|td bank|td canada trust|scotia ?bank|bmo|cibc|desjardins|tangerine|simplii|national bank|chase|wells fargo|bank of america|bofa|citi ?bank|capital one|hsbc|us bank|visa|mastercard|amex|american express|paypal|credit card|debit card|online banking)\b"""
         )
     private val pt01 = whenAlso(bank) { problemOrAction(it) }
     private val taxAgency =
@@ -309,7 +315,7 @@ object Rules {
     ) { it.has(payVerb) || it.hasMoney || it.has(rx("""\b(money|cash|bill)\b""")) }
     private val pY09 = anyOf(
         rx(
-            """\b(guarantee(d)? (returns?|profits?|income|earnings)|risk[- ]free (investment|returns?|profit)|no risk|zero risk|double your (money|investment|crypto)|\d{2,3}\s?% (returns?|profit|a (month|week|day)|monthly|weekly|daily)|passive income|financial freedom|get rich|profits? (daily|every day))\b"""
+            """\b(guarantee(d)? (returns?|profits?|income|earnings)|risk[- ]free (investment|returns?|profit)|no risk|zero risk|double your (money|investment|crypto)|\d{2,3}\s?% (returns?|profit|a (month|week|day)|monthly|weekly|daily)|passive income|financial freedom|get rich|profits? (daily|every day)|(get|receive) (double|twice|2x|3x)|send [^!?\n]{1,40}? (and|to) (get|receive) [^!?\n]{1,30}? back)\b"""
         ),
     )
     private val pY10 = anyOf(

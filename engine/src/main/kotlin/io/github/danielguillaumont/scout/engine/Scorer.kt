@@ -31,11 +31,15 @@ class HeuristicScorer : Scorer {
         if (groups.size >= 3) z += 0.7
         // Paying a "new account" is worth checking by phone first, even with nothing else wrong.
         if (hits.any { it.flag.id == "PY03" } && ctx.has(Rules.accountChange)) z += 1.6
+        // "Didn't order this? Call us": shops, couriers and tech companies point you to their app.
+        // Banks are left out: real fraud alerts do give a number to call.
+        if (hits.any { it.flag.id in CALL_BACK_FAKES } && ctx.hasPhone && ctx.has(Rules.callBack)) z += 3.2
         return z
     }
 
     companion object {
         const val BIAS = -3.0
+        private val CALL_BACK_FAKES = setOf("PT03", "PT04", "PT09", "PT10")
     }
 }
 
@@ -63,6 +67,10 @@ object Verdicts {
             "PY04" in ids && "PR09" in ids -> "Wants a deposit before you've seen the item."
             "PY07" in ids && pretending -> "Wants control of your device while pretending to help."
             "PY06" in ids && pretending -> "Asks for a fee while pretending to be a company."
+            "PY06" in ids && "PR03" in ids -> "Asks for a fee before you get a prize or money."
+            "PT11" in ids && "PR12" in ids -> "A job offer that moves you to a chat app."
+            "PT04" in ids && pressure -> "Fake tech support that rushes you."
+            ("PT02" in ids || "PT07" in ids) && "PR02" in ids -> "Pretends to be the government and threatens you."
             "PY02" in ids && (pretending || "PY09" in ids || "PR02" in ids) -> "Wants crypto with a fake story."
             fakeLink && pretending -> "The link pretends to be a company you trust."
             "PR04" in ids && ids.any { it.startsWith("PY") } -> "A \"new number\" family message asking for money."

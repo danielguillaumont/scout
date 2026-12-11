@@ -164,6 +164,30 @@ class FixtureTest {
             LIKELY_SCAM,
             setOf("PL01")
         ),
+        // Coverage batch, December 2026: tolls, job tasks, crypto doubling, call-back refunds, Interac, tech support, government threats, advance fees.
+        Case("E-ZPass: You have an unpaid toll balance of \$6.99. Pay now to avoid a \$50 late fee and suspension of your license: https://ezpass-tolls-pay.com/inv", LIKELY_SCAM),
+        Case("407 ETR: Your account has an outstanding balance of \$12.51. Settle today to avoid collections. https://407etr-billing.top", LIKELY_SCAM),
+        Case("Hi! I'm Jessica, a recruiter from Amazon. We have a part-time remote job: like videos and earn \$300-\$800 a day. Add me on WhatsApp to start.", LIKELY_SCAM),
+        Case("Congratulations, you passed the interview! We will mail you a check for \$2,900 to buy your home office equipment from our approved vendor. Send back the extra by Zelle.", LIKELY_SCAM),
+        Case("My uncle is a financial analyst and he shows me how to trade crypto. I made 30% profit this week, guaranteed returns. I can teach you, just download this app.", LIKELY_SCAM),
+        Case("Elon Musk giveaway! Send 0.1 BTC to this wallet and get 0.2 BTC back instantly. Limited time only.", LIKELY_SCAM),
+        Case("This is the RBC fraud department. Your account is compromised. To protect your money, move it to a safe account we set up for you today.", LIKELY_SCAM),
+        Case("Amazon: Your order of iPhone 15 Pro (\$1,249.99) has been placed. If you did not make this purchase, call 1-888-555-0177 to cancel and get a refund.", LIKELY_SCAM),
+        Case("CRA: You are eligible to receive a tax refund of \$384.20. Claim your deposit here before it expires: https://cra-refund-claim.com", LIKELY_SCAM),
+        Case("Hydro One: Your power will be disconnected in 30 minutes due to an overdue bill. Pay now with Bitcoin at the nearest ATM to avoid disconnection.", LIKELY_SCAM),
+        Case("My love, I am a US Army doctor in Syria. I need \$2,000 in iTunes gift cards to pay for my leave papers so I can finally come see you. Please don't tell anyone.", LIKELY_SCAM),
+        Case("INTERAC e-Transfer: You have received \$500.00 CAD. Click to deposit your funds: https://interac-etransfer-deposit.net/claim", LIKELY_SCAM),
+        Case("Netflix: Your payment was declined and your account is on hold. Update your billing details within 24 hours: https://netflix-billing-update.com", LIKELY_SCAM),
+        Case("WARNING! Your computer has been infected with a virus. Call Microsoft Support at 1-866-555-0199 immediately. Do not turn off your computer.", LIKELY_SCAM),
+        Case("Service Canada: Your Social Insurance Number has been suspended due to suspicious activity. Press 1 to speak with an officer or a warrant will be issued.", LIKELY_SCAM),
+        Case("Canada Post: Your package is held at customs. A duty fee of \$2.99 is required for delivery. Pay here: https://canadapost-customs.top/pay", LIKELY_SCAM),
+        Case("Instagram: Your account will be deleted within 24 hours for copyright violation. Appeal here to keep your account: https://instagram-appeal-center.com", LIKELY_SCAM),
+        Case("I recorded you through your webcam. Pay \$1,500 in Bitcoin to the address below within 48 hours or I will send the video to all your contacts.", LIKELY_SCAM),
+        Case("Your student loans are eligible for forgiveness under the new program! Act now, only a few spots left. Pay a one-time \$99 processing fee to apply.", LIKELY_SCAM),
+        Case("Congratulations! You won a \$1,000 Walmart gift card. Claim your prize now, just pay \$4.95 shipping: https://walmart-winner.club", LIKELY_SCAM),
+        Case("USPS: Your package could not be delivered due to an incomplete address. Update it within 12 hours: https://usps-addressfix.com", LIKELY_SCAM),
+        Case("PayPal: We noticed unusual activity. Your account has been limited. Log in to restore access: https://paypal.com.secure-login.verify-id.ru", LIKELY_SCAM),
+        Case("Apple ID: Your Apple ID was used to sign in on a new device in Russia. If this wasn't you, verify your identity now: https://appleid-verify-support.com", LIKELY_SCAM),
     )
 
     private val suspicious = listOf(
@@ -191,6 +215,9 @@ class FixtureTest {
         ),
         Case("Please install AnyDesk so I can take a look at your phone.", BE_CAREFUL, setOf("PY07")),
         Case("Visit http://203.0.113.7/login to see the document.", BE_CAREFUL, setOf("PL13")),
+        // Coverage batch, December 2026. A bank alert with a number to call is "Be careful", not "Likely scam": real banks send these too.
+        Case("Hi, is this Linda? We were supposed to meet for golf tomorrow. Oh sorry, wrong number! You seem nice though, where are you from?", BE_CAREFUL),
+        Case("TD Fraud Alert: Did you attempt a purchase of \$899.00 at Best Buy? Reply YES or NO. If NO, call our fraud team at 1-833-555-0142 immediately.", BE_CAREFUL),
     )
 
     private val legit = listOf(
@@ -224,6 +251,21 @@ class FixtureTest {
         Case("I'll pay you back for lunch tomorrow, thanks!", NO_RED_FLAGS),
         Case("Your Uber Eats order is on the way. Delivery fee: \$2.99.", NO_RED_FLAGS, notFlags = setOf("PY06")),
         Case("Can you call me when you get a chance? Nothing urgent.", NO_RED_FLAGS),
+        // Coverage batch, December 2026: real-looking alerts that must stay quiet.
+        Case("Your Uber code is 4821. Never share this code.", NO_RED_FLAGS),
+        Case("Your package was delivered to your front door. Track it at https://www.canadapost-postescanada.ca/track-reperage/en", NO_RED_FLAGS),
+        Case("Hey it's Sam, running about 10 min late. Grab me a coffee?", NO_RED_FLAGS),
+        Case("Reminder: dentist appointment tomorrow at 3:00 pm. Reply C to confirm or call us to reschedule.", NO_RED_FLAGS),
+        Case("INTERAC e-Transfer: JOHN SMITH sent you \$40.00 (CAD). Deposit at https://etransfer.interac.ca", NO_RED_FLAGS),
+        Case("TD Alert: A purchase of \$54.20 at LOBLAWS was made on your credit card ending 1234. If you don't recognize it, call the number on the back of your card.", NO_RED_FLAGS),
+        Case("Thanks for applying to Shopify! Your interview is booked for Tuesday at 2 pm on Google Meet. We look forward to talking with you.", NO_RED_FLAGS),
+        Case("Your Rogers bill for \$85.12 is ready. It will be paid automatically on Dec 20. View it in the MyRogers app.", NO_RED_FLAGS),
+        Case("Your Amazon order #112-5534 has shipped and will arrive Thursday. Track it in the Amazon app.", NO_RED_FLAGS),
+        Case("Mom: dinner at 6 on Sunday, can you bring the salad? Love you", NO_RED_FLAGS),
+        Case("G-482913 is your Google verification code.", NO_RED_FLAGS),
+        Case("Reminder from Maple Grove School: picture day is Friday. Order forms are in your child's backpack.", NO_RED_FLAGS),
+        Case("RBC: We noticed an unusual purchase of \$612.00 on your card ending 4410. If this wasn't you, call us at 1-800-769-2511.", NO_RED_FLAGS),
+        Case("TD Fraud Alert: Did you attempt a \$250.00 purchase at WALMART on card ending 9921? Reply YES or NO. Msg&data rates may apply.", NO_RED_FLAGS),
     )
 
     private fun run(cases: List<Case>, label: String) = cases.mapIndexed { i, c ->
