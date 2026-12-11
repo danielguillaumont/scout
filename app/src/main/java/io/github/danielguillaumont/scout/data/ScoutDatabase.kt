@@ -13,7 +13,7 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 /** How a message reached Scout. */
-enum class CheckSource { SHARE, PASTE, TYPED, SCREENSHOT, QR, SAMPLE }
+enum class CheckSource { SHARE, PASTE, TYPED, SCREENSHOT, QR, SAMPLE, WATCH }
 
 /**
  * One check in the local history. The message text itself is only stored when the user turns

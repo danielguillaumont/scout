@@ -47,6 +47,7 @@ Scout never says "safe". It says what it found, shows the exact words that gave 
 - **My person:** one tap to call or text someone you trust after a scary verdict.
 - **Simple mode:** two big buttons and nothing else, for anyone who wants it plain.
 - **Daily Walk:** a 90-second daily game. Five messages: scam, real or not sure? Then point out the red flags. Earn Biscuits, keep a paw-print streak and fill in Scout's Field Guide of 52 red flags.
+- **On Watch (opt-in):** Scout checks new messages from the apps you pick (Messages, WhatsApp, Gmail and others) as they arrive, on the phone, and growls if one looks like a scam. The warning says who it's from and why, never the message. It uses Android's notification access, not the SMS or Accessibility permissions.
 - **Read it to me:** every verdict can be read aloud.
 
 ## How it works
@@ -81,13 +82,13 @@ flowchart LR
 | False alarms on the [Tranco](https://tranco-list.eu/) top 1,000 websites | **0** |
 | Daily Walk messages where the game and the checker disagree | 0 of 60 (2 need the server and are named in the test) |
 | `kennel` attack tests: cloud metadata, private ranges, IPv6 tricks, DNS rebinding, `file://`, redirect loops, huge and slow pages | 29 passing |
-| App tests, including a grade-6 reading level for every string Scout says | 26 passing |
+| App tests, including a grade-6 reading level for every string Scout says | 35 passing |
 
 Run them all with `./gradlew check`.
 
 ## Privacy
 
-- Messages never leave the phone. By default, history keeps only the verdict, the red flags and the link's website, not the message, unless you choose to keep it.
+- Messages never leave the phone, including the ones On Watch checks. By default, history keeps only the verdict, the red flags and the link's website, not the message, unless you choose to keep it.
 - With link following on, only the link goes to `kennel`. It has no accounts, uses an anonymous token that changes daily, logs only salted hashes of URLs and keeps results in memory for 24 hours.
 - Release builds have no server address yet, so today they run fully offline.
 - No ads, no analytics, no trackers.
@@ -124,7 +125,7 @@ You need JDK 17+ and the Android SDK.
 - [x] **M7** `kennel`, the link-following server
 - [x] **M8** Daily Walk and Field Guide
 - [ ] **M6** A small trained model, with measured precision and recall in `EVAL.md`
-- [ ] **M9** On Watch: opt-in checking of incoming notifications
+- [ ] **M9** On Watch: opt-in checking of incoming notifications *(built; waiting for an on-device test)*
 - [ ] **M10** Family alerts: end-to-end encrypted, never including the message
 - [ ] **M11** Play Store release
 

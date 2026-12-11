@@ -46,6 +46,7 @@ fun SettingsScreen(
     onSimple: (Boolean) -> Unit,
     onKeepText: (Boolean) -> Unit,
     onOfflineLinks: (Boolean) -> Unit = {},
+    onWatch: () -> Unit = {},
     linkServer: Boolean = false,
     onPerson: (MyPerson?) -> Unit,
     onDeleteAll: () -> Unit,
@@ -57,6 +58,16 @@ fun SettingsScreen(
         ToggleRow(stringResource(R.string.settings_keep_text), stringResource(R.string.settings_keep_text_body), settings.keepText, onKeepText)
         if (linkServer) {
             ToggleRow(stringResource(R.string.settings_offline_links), stringResource(R.string.settings_offline_links_body), settings.offlineLinks, onOfflineLinks)
+        }
+
+        // On Watch lives here, not on Home: it's opt-in and needs a careful explanation first.
+        PaperCard(onClick = onWatch) {
+            Text(stringResource(R.string.watch_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(if (settings.watch.apps.isEmpty()) R.string.watch_settings_off else R.string.watch_settings_on),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         SectionTitle(stringResource(R.string.settings_person))
@@ -91,7 +102,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun ToggleRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun ToggleRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     PaperCard {
         Row(
             Modifier

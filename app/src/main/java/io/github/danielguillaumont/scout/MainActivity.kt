@@ -43,9 +43,11 @@ import io.github.danielguillaumont.scout.ui.screens.SettingsScreen
 import io.github.danielguillaumont.scout.ui.screens.VerdictScreen
 import io.github.danielguillaumont.scout.ui.screens.WalkRecapScreen
 import io.github.danielguillaumont.scout.ui.screens.WalkScreen
+import io.github.danielguillaumont.scout.ui.screens.WatchScreen
 import io.github.danielguillaumont.scout.ui.screens.WhatNowScreen
 import io.github.danielguillaumont.scout.ui.theme.ScoutTheme
 import io.github.danielguillaumont.scout.util.Clipboard
+import io.github.danielguillaumont.scout.watch.WatchAlerts
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -61,6 +63,7 @@ object Routes {
     const val WALK = "walk"
     const val WALK_RECAP = "walk/recap/{earned}"
     const val GUIDE = "guide"
+    const val WATCH = "watch"
 
     fun walkRecap(earned: Int) = "walk/recap/$earned"
 
@@ -72,6 +75,9 @@ sealed interface Incoming {
     data class Text(val text: String) : Incoming
 
     data class Image(val uri: Uri) : Incoming
+
+    /** The user tapped an On Watch alert. */
+    data class Watch(val text: String) : Incoming
 }
 
 class MainActivity : ComponentActivity() {
@@ -118,6 +124,9 @@ class MainActivity : ComponentActivity() {
                     if (text.isNotEmpty()) incoming.value = Incoming.Text(text)
                 }
             }
+            WatchAlerts.ACTION_OPEN -> {
+                intent.getStringExtra(WatchAlerts.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { incoming.value = Incoming.Watch(it) }
+            }
             Intent.ACTION_PROCESS_TEXT -> {
                 intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.takeIf { it.isNotBlank() }?.let {
                     incoming.value = Incoming.Text(it)
@@ -146,6 +155,11 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
             }
             is Incoming.Image -> {
                 vm.checkImage(s.uri)
+                nav.navigate(Routes.VERDICT) { launchSingleTop = true }
+                incoming.value = null
+            }
+            is Incoming.Watch -> {
+                vm.check(s.text, CheckSource.WATCH)
                 nav.navigate(Routes.VERDICT) { launchSingleTop = true }
                 incoming.value = null
             }
@@ -289,6 +303,16 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onBack = { nav.popBackStack() },
             )
         }
+        composable(Routes.WATCH) {
+            val s = settings ?: return@composable
+            WatchScreen(
+                prefs = s.watch,
+                onBack = { nav.popBackStack() },
+                onApp = { pkg, on -> vm.setWatchApp(pkg, on) },
+                onCareful = { vm.setWatchCareful(it) },
+                onQuiet = { vm.setWatchQuiet(it) },
+            )
+        }
         composable(Routes.EMERGENCY) {
             val s = settings ?: return@composable
             EmergencyScreen(
@@ -312,6 +336,7 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onSimple = { vm.setSimpleMode(it) },
                 onKeepText = { vm.setKeepText(it) },
                 onOfflineLinks = { vm.setOfflineLinks(it) },
+                onWatch = { nav.navigate(Routes.WATCH) },
                 linkServer = BuildConfig.KENNEL_URL.isNotBlank(),
                 onPerson = { vm.setPerson(it) },
                 onDeleteAll = { vm.deleteAll() },

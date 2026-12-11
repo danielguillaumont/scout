@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import io.github.danielguillaumont.scout.help.Happened
 import io.github.danielguillaumont.scout.help.Region
 import io.github.danielguillaumont.scout.walk.Streak
+import io.github.danielguillaumont.scout.watch.WatchPrefs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -33,6 +34,8 @@ data class Settings(
     /** What the user said happened in the emergency flow, and which steps they ticked off. Kept so they can come back. */
     val happened: Set<Happened> = emptySet(),
     val stepsDone: Set<String> = emptySet(),
+    /** On Watch: which apps to watch, and how. Off until the user ticks an app. */
+    val watch: WatchPrefs = WatchPrefs(),
 ) {
     val regionOrDefault: Region get() = region ?: Region.fromLocale()
 }
@@ -53,6 +56,9 @@ class SettingsStore(private val context: Context) {
         val simple = booleanPreferencesKey("simple_mode")
         val keepText = booleanPreferencesKey("keep_text")
         val offlineLinks = booleanPreferencesKey("offline_links")
+        val watchApps = stringSetPreferencesKey("watch_apps")
+        val watchCareful = booleanPreferencesKey("watch_careful")
+        val watchQuiet = booleanPreferencesKey("watch_quiet")
         val personName = stringPreferencesKey("person_name")
         val personPhone = stringPreferencesKey("person_phone")
         val bark = booleanPreferencesKey("bark")
@@ -113,6 +119,11 @@ class SettingsStore(private val context: Context) {
             region = this[Keys.region]?.let { r -> Region.entries.firstOrNull { it.name == r } },
             happened = this[Keys.happened].orEmpty().mapNotNull { h -> Happened.entries.firstOrNull { it.name == h } }.toSet(),
             stepsDone = this[Keys.stepsDone].orEmpty(),
+            watch = WatchPrefs(
+                apps = this[Keys.watchApps].orEmpty(),
+                careful = this[Keys.watchCareful] ?: false,
+                quietNight = this[Keys.watchQuiet] ?: false,
+            ),
         )
     }
 
@@ -121,6 +132,15 @@ class SettingsStore(private val context: Context) {
     suspend fun setKeepText(value: Boolean) = context.dataStore.edit { it[Keys.keepText] = value }
 
     suspend fun setOfflineLinks(value: Boolean) = context.dataStore.edit { it[Keys.offlineLinks] = value }
+
+    suspend fun setWatchApp(pkg: String, on: Boolean) = context.dataStore.edit {
+        val now = it[Keys.watchApps].orEmpty()
+        it[Keys.watchApps] = if (on) now + pkg else now - pkg
+    }
+
+    suspend fun setWatchCareful(value: Boolean) = context.dataStore.edit { it[Keys.watchCareful] = value }
+
+    suspend fun setWatchQuiet(value: Boolean) = context.dataStore.edit { it[Keys.watchQuiet] = value }
     suspend fun setBark(value: Boolean) = context.dataStore.edit { it[Keys.bark] = value }
     suspend fun setRegion(region: Region) = context.dataStore.edit { it[Keys.region] = region.name }
     suspend fun setHappened(happened: Set<Happened>) = context.dataStore.edit { it[Keys.happened] = happened.map { h -> h.name }.toSet() }

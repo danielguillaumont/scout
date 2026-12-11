@@ -341,4 +341,41 @@
     <string name="link_server_unavailable">Scout couldn\'t follow this link right now. This check used your phone only.</string>
     <string name="settings_offline_links">Check without opening links</string>
     <string name="settings_offline_links_body">Scout won\'t send links to its server. Checks are less thorough, but nothing leaves your phone.</string>
+
+    <!-- M9: On Watch -->
+    <string name="watch_title">On Watch</string>
+    <string name="watch_service_label">Scout On Watch</string>
+    <string name="watch_tagline">Let Scout keep watch on your messages.</string>
+    <string name="watch_status_on">Scout is on watch.</string>
+    <string name="watch_status_off">Scout is not on watch yet.</string>
+    <string name="watch_what_title">What Scout does</string>
+    <string name="watch_what_1">When a message comes in from an app you pick, Scout reads its alert to look for scams.</string>
+    <string name="watch_what_2">This all happens on your phone. Nothing is sent anywhere.</string>
+    <string name="watch_what_3">Nothing is saved unless you tap Scout\'s warning.</string>
+    <string name="watch_what_4">Scout skips apps you don\'t pick. You can stop it any time.</string>
+    <string name="watch_step_access">1. Let Scout see new messages</string>
+    <string name="watch_access_button">Open the switch</string>
+    <string name="watch_access_on">Scout can see new messages.</string>
+    <string name="watch_restricted_hint">Is the switch grey? Open App info for Scout, tap the three dots, then Allow restricted settings.</string>
+    <string name="watch_step_alerts">2. Let Scout warn you</string>
+    <string name="watch_alerts_button">Allow warnings</string>
+    <string name="watch_alerts_on">Scout can warn you.</string>
+    <string name="watch_step_apps">3. Pick the apps to watch</string>
+    <string name="watch_no_apps">None of the apps Scout knows are on this phone yet.</string>
+    <string name="watch_careful">Warn me about \"Be careful\" too</string>
+    <string name="watch_careful_body">Off: Scout only warns you about likely scams.</string>
+    <string name="watch_quiet">Quiet at night</string>
+    <string name="watch_quiet_body">Warnings from 10 pm to 7 am come in without a sound.</string>
+    <string name="watch_test">Show me a test warning</string>
+    <string name="watch_turn_off">Turn On Watch off</string>
+    <string name="watch_settings_off">Off. Let Scout check new messages for you.</string>
+    <string name="watch_settings_on">On. Scout is checking new messages.</string>
+    <string name="watch_channel">Scam warnings</string>
+    <string name="watch_channel_body">Scout growls when a new message looks like a scam.</string>
+    <string name="watch_channel_quiet">Quiet scam warnings</string>
+    <string name="watch_alert_title">Scout growled at a message in %1$s</string>
+    <string name="watch_alert_title_careful">Scout is unsure about a message in %1$s</string>
+    <string name="watch_alert_body_from">From %1$s: %2$s. Tap to see why.</string>
+    <string name="watch_alert_body">%1$s. Tap to see why.</string>
+    <string name="watch_alert_no_flags">Some red flags</string>
 </resources>
