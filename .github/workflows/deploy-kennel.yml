@@ -8,6 +8,8 @@ on:
     paths:
       - "kennel/**"
       - "engine/src/main/**"
+      - "engine-cli/src/main/**"
+      - "rules/**"
       - "gradle/**"
       - "settings.gradle.kts"
       - "build.gradle.kts"
@@ -36,6 +38,20 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SA }}
       - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Signs rules/rules.json so the app can check it came from here (F12). Without the secret,
+      # kennel serves no rule pack and apps keep their built-in rules.
+      - name: Sign the rule pack
+        env:
+          RULES_SIGNING_KEY: ${{ secrets.RULES_SIGNING_KEY }}
+          KENNEL_ONLY: "1"
+        run: |
+          if [ -z "$RULES_SIGNING_KEY" ]; then echo "No RULES_SIGNING_KEY secret: no rule pack"; exit 0; fi
+          ./gradlew :engine-cli:run --no-daemon --console=plain -q \
+            --args="rules-sign $GITHUB_WORKSPACE/rules/rules.json $GITHUB_WORKSPACE/kennel/src/main/resources/rules.signed.json"
       - name: Build and push the image
         run: |
           gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet

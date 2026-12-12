@@ -299,4 +299,17 @@ class FixtureTest {
 
     @TestFactory
     fun legit() = run(legit, "legit")
+
+    /** The published rule pack (rules/rules.json) must not change any of these answers. */
+    @TestFactory
+    fun withRulePack() = (run(scams, "scam") + run(suspicious, "careful") + run(legit, "legit")).map { t ->
+        DynamicTest.dynamicTest("with rule pack: ${t.displayName}") {
+            RulePacks.install(RulePackTest.repoPack())
+            try {
+                t.executable.execute()
+            } finally {
+                RulePacks.install(null)
+            }
+        }
+    }
 }

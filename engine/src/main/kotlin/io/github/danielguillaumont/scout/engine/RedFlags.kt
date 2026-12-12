@@ -353,7 +353,8 @@ object RedFlags {
 
     private val byId: Map<String, RedFlag> = all.associateBy { it.id }
 
-    operator fun get(id: String): RedFlag = byId[id] ?: error("Unknown red flag $id")
+    /** A built-in flag, or a rare sighting from the installed rule pack. */
+    operator fun get(id: String): RedFlag = byId[id] ?: RulePacks.active.flags[id] ?: error("Unknown red flag $id")
 
     fun inGroup(group: Group): List<RedFlag> = all.filter { it.group == group }
 }

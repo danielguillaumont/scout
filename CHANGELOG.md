@@ -4,6 +4,16 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### New scam rules without an app update
+- Signed rule packs (PLAN.md F12): new scam types ("rare sightings", `RS` IDs) and brands live in
+  `rules/rules.json`. kennel serves the pack, signed with Ed25519 at deploy time, at `/v1/rules`.
+  The app checks for it at most once a week, uses it only if the signature matches the key built
+  into the app and the version is higher than any it has seen, and otherwise keeps its rules.
+- Sightings match plain phrases, never regular expressions, so a pack can't slow Scout down.
+- The first pack adds **RS01, Offer to get back lost money** (fund recovery scams).
+- CI runs every fixture and the top 1,000 sites with the pack installed.
+- `engine-cli rules-check`, `rules-sign` and `rules-keygen`.
+
 ### Your Pack (family alerts)
 - Pair two phones in person with a QR code; both people agree. When Scout sees a likely scam on a
   phone, the people looking out for its owner get a heads-up with the red flags and the app, never

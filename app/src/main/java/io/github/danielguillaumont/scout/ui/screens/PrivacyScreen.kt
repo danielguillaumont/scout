@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +37,13 @@ import io.github.danielguillaumont.scout.util.Intents
 
 /** F11: "What leaves your phone", in plain words, showing the user's current settings. */
 @Composable
-fun PrivacyScreen(settings: Settings, linkServer: Boolean, onBack: () -> Unit, onOfflineLinks: (Boolean) -> Unit) {
+fun PrivacyScreen(
+    settings: Settings,
+    linkServer: Boolean,
+    onBack: () -> Unit,
+    onOfflineLinks: (Boolean) -> Unit,
+    ruleUpdates: Boolean = false,
+) {
     val context = LocalContext.current
     ScoutScreen(title = stringResource(R.string.privacy_title), onBack = onBack) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -68,6 +75,9 @@ fun PrivacyScreen(settings: Settings, linkServer: Boolean, onBack: () -> Unit, o
         )
         Item(Icons.Rounded.VolumeUp, R.string.privacy_voice, R.string.privacy_your_phone, Tone.GOOD, R.string.privacy_voice_body)
         Item(Icons.Rounded.Groups, R.string.privacy_pack, R.string.privacy_pack_status, Tone.SOME, R.string.privacy_pack_body)
+        if (ruleUpdates) {
+            Item(Icons.Rounded.Update, R.string.privacy_rules, R.string.privacy_rules_status, Tone.GOOD, R.string.privacy_rules_body)
+        }
 
         Text(stringResource(R.string.privacy_no_tracking), style = MaterialTheme.typography.titleMedium)
         LinkButton(stringResource(R.string.privacy_policy), { Intents.web(context, POLICY_URL) })

@@ -19,6 +19,7 @@ the form's wording changes, and two answers below are judgment calls (marked ⚖
 | Photos and videos | **No** | No | Read on the device by ML Kit. |
 | Web browsing → web browsing history | ⚖️ **Yes, if link following is on** | No | Only the URL the user asked Scout to check. Processed to answer the request; cached in memory up to 24 h; logs hold a salted hash only. Purpose: **App functionality**. Optional: **yes** (the user can turn it off). Ephemeral: probably **no**, because of the 24 h cache. |
 | App info and performance → diagnostics | ⚖️ **Check ML Kit's disclosure** | No | Google's ML Kit may send API usage and performance metrics. See [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) and copy its recommended answers. |
+| (Rule pack download) | **No** | No | A weekly download of the same signed file for everyone; nothing about the user is sent. Not a data type. |
 | Personal info (name, email, phone, address) | **No** | No | "My person" stays on the device and is never sent. |
 | Location, contacts, calendar, files, audio, health, financial info | **No** | No | |
 | Device or other IDs | ⚖️ **Yes, if Your Pack is used** | No | Firebase Cloud Messaging registers the device for push (a Firebase installation ID and push token) only after the user pairs. Purpose: **App functionality**. Optional: **yes**. The daily rotating token for links is random, in memory only and not tied to the device. |

@@ -53,6 +53,8 @@ android {
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
         // Firebase, only for Pack alerts (docs/HOSTING.md). Empty means "no family alerts in this build".
         firebase(System.getenv("FIREBASE_APP_ID"))
+        // Public key for signed rule packs (rules/README.md). Empty means "built-in rules only".
+        buildConfigField("String", "RULES_PUBLIC_KEY", "\"${System.getenv("RULES_PUBLIC_KEY").orEmpty()}\"")
     }
 
     signingConfigs {

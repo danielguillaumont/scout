@@ -36,6 +36,12 @@ class ScoutEngine(
             hits[id] = FlagHit(RedFlags[id], mergeSpans(spans))
         }
 
+        // Rare sightings: new scam types from the signed rule pack, if one is installed.
+        for ((flag, rule) in RulePacks.active.rules) {
+            val spans = rule.evaluate(ctx) ?: continue
+            hits[flag.id] = FlagHit(flag, mergeSpans(spans))
+        }
+
         for (link in links) {
             for (id in link.flagIds) {
                 val existing = hits[id]

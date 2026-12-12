@@ -24,5 +24,6 @@ application {
 
 dependencies {
     implementation(project(":engine"))
+    implementation(libs.tink) // rule pack signing
     implementation(libs.kotlinx.serialization.json)
 }

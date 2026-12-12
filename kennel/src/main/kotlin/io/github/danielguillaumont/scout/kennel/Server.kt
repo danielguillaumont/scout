@@ -1,6 +1,8 @@
 package io.github.danielguillaumont.scout.kennel
 
 import io.github.danielguillaumont.scout.engine.ServerReport
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -9,7 +11,9 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.origin
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.receiveChannel
+import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -43,6 +47,8 @@ class Kennel(
     val relayLimiter: RateLimiter = RateLimiter(perMinute = 10, burst = 10),
     /** Per recipient, so nobody's phone can be flooded. */
     val inboxLimiter: RateLimiter = RateLimiter(perMinute = 6, burst = 6),
+    /** The signed rule pack (F12), added to the image by the deploy. Null if it wasn't signed. */
+    val rules: ByteArray? = Kennel::class.java.getResourceAsStream("/rules.signed.json")?.use { it.readBytes() },
 ) {
     val slots = Semaphore(maxConcurrent)
 }
@@ -61,6 +67,13 @@ fun Application.kennel(k: Kennel = Kennel()) {
     }
     routing {
         get("/health") { call.respondText("ok") }
+
+        // Rule pack: the same signed file for everyone, so nothing here identifies anyone.
+        get("/v1/rules") {
+            val body = k.rules ?: return@get call.respond(HttpStatusCode.NotFound, Problem("No rule pack here."))
+            call.response.header(HttpHeaders.CacheControl, "public, max-age=3600")
+            call.respondBytes(body, ContentType.Application.Json)
+        }
 
         post("/v1/inspect") {
             val caller = call.request.headers["X-Scout-Token"]?.take(64) ?: call.request.origin.remoteAddress

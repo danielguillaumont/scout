@@ -41,6 +41,21 @@ class ServerTest {
     }
 
     @Test
+    fun `rule pack is served when the deploy signed one`() = testApplication {
+        val signed = """{"payload":"e30=","signature":"AA=="}"""
+        application { kennel(Kennel(inspector = Inspector(rdap = null), rules = signed.toByteArray())) }
+        val r = client.get("/v1/rules")
+        assertEquals(HttpStatusCode.OK, r.status)
+        assertEquals(signed, r.bodyAsText())
+    }
+
+    @Test
+    fun `no rule pack means 404`() = testApplication {
+        application { kennel(Kennel(inspector = Inspector(rdap = null), rules = null)) }
+        assertEquals(HttpStatusCode.NotFound, client.get("/v1/rules").status)
+    }
+
+    @Test
     fun `bad requests`() = testApplication {
         application { kennel(newKennel()) }
         val bad = client.post("/v1/inspect") { setBody("not json") }

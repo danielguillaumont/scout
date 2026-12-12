@@ -37,6 +37,7 @@ import io.github.danielguillaumont.scout.CheckTileService
 import io.github.danielguillaumont.scout.R
 import io.github.danielguillaumont.scout.data.MyPerson
 import io.github.danielguillaumont.scout.data.Settings
+import io.github.danielguillaumont.scout.engine.RulePacks
 import io.github.danielguillaumont.scout.engine.ScoutEngine
 import io.github.danielguillaumont.scout.ui.components.LinkButton
 import io.github.danielguillaumont.scout.ui.components.PaperCard
@@ -89,7 +90,13 @@ fun SettingsScreen(
 
         SectionTitle(stringResource(R.string.settings_about))
         Text(
-            stringResource(R.string.settings_version, BuildConfig.VERSION_NAME, ScoutEngine.VERSION),
+            RulePacks.active.version.let { rules ->
+                if (rules > 0) {
+                    stringResource(R.string.settings_version_rules, BuildConfig.VERSION_NAME, ScoutEngine.VERSION, rules)
+                } else {
+                    stringResource(R.string.settings_version, BuildConfig.VERSION_NAME, ScoutEngine.VERSION)
+                }
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

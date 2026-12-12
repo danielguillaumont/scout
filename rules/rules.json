@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "version": 1,
+  "published": "2026-12-12",
+  "sightings": [
+    {
+      "id": "RS01",
+      "group": "PRETENDING",
+      "title": "Offer to get back lost money",
+      "why": "People who lost money to a scam get offers to win it back for a fee. That is a second scam.",
+      "weight": 2.0,
+      "strength": "STRONG",
+      "phrases": [
+        "fund recovery", "funds recovery", "asset recovery", "recovery firm", "recovery agency",
+        "recovery agent", "recovery specialist", "recovery team", "recovery service", "recovery services",
+        "recover your lost funds", "recover your funds", "recover your money", "recover the money",
+        "recover lost funds", "recover your losses", "get your money back", "get back your money"
+      ],
+      "alsoAny": [
+        "scam", "scams", "scammed", "scammer", "scammers", "fraudster", "fraudsters",
+        "money you lost", "funds you lost", "lost funds", "lost money", "victim", "victims"
+      ]
+    }
+  ],
+  "brands": []
+}
