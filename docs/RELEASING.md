@@ -62,4 +62,7 @@ host `kennel` (see [kennel/README.md](../kennel/README.md)) and set `KENNEL_URL`
       from [docs/store/screenshots](store/screenshots/) (Play-sized, made by the **Store screenshots** workflow).
 - [ ] On Watch tested on a real phone, including the Play notification-access declaration.
 - [ ] Trademark search for "Scout" in the app category (fallback names: Sniffer, Snout).
-- [ ] Accessibility Scanner pass on a real device.
+- [ ] Accessibility Scanner pass on a real device. The emulator tests already run Google's
+      Accessibility Test Framework on every screen they tap through (tap targets, labels,
+      contrast; warnings fail too), so this mostly covers what they don't reach: large font
+      sizes, TalkBack reading order and On Watch notifications.

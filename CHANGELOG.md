@@ -4,6 +4,11 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Accessibility
+- The emulator tests run Google's Accessibility Test Framework (latest checks, warnings fail too)
+  on the whole screen at every tap: tap target size, screen-reader labels, text contrast. A canary
+  test with a tiny unlabelled button proves the checks really run. Scout passed with no findings.
+
 ### New scam rules without an app update
 - Signed rule packs (PLAN.md F12): new scam types ("rare sightings", `RS` IDs) and brands live in
   `rules/rules.json`. kennel serves the pack, signed with Ed25519 at deploy time, at `/v1/rules`.
