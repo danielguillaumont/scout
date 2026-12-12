@@ -4,6 +4,11 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Testing
+- **Scout Preview:** every change to main builds the release version as a separate "Scout Preview"
+  app and posts it on the `preview` pre-release, ready to install on a phone. Each new preview installs
+  over the last. A 10-minute phone checklist is in [docs/TESTING.md](docs/TESTING.md).
+
 ### Detection
 - Catches "You've won! To claim, call ..." prize texts, including "2nd attempt to contact you".
   Real "you won the raffle" and scholarship messages stay clean.

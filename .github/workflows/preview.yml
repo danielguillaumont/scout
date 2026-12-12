@@ -1,0 +1,69 @@
+name: Preview build
+
+# Builds "Scout Preview" on every change to main and posts it as the rolling "preview"
+# pre-release, so it can be installed straight onto a phone. See docs/TESTING.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check for the preview key
+        id: key
+        env:
+          KEY_B64: ${{ secrets.SCOUT_PREVIEW_KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.SCOUT_PREVIEW_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEY_B64" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::warning::No preview key in the repo secrets, so no preview was posted. See docs/TESTING.md."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/preview.jks"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.key.outputs.ok == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - if: steps.key.outputs.ok == 'true'
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build Scout Preview
+        if: steps.key.outputs.ok == 'true'
+        env:
+          SCOUT_PREVIEW_KEYSTORE: ${{ runner.temp }}/preview.jks
+          SCOUT_PREVIEW_KEYSTORE_PASSWORD: ${{ secrets.SCOUT_PREVIEW_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew :app:assemblePreview --stacktrace
+          cp app/build/outputs/apk/preview/app-preview.apk scout-preview.apk
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$apksigner" verify --print-certs scout-preview.apk | grep -q "CN=Scout Preview"
+      - name: Post it as the "preview" pre-release
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete preview --cleanup-tag --yes || true
+          gh release create preview scout-preview.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Scout Preview (test build ${GITHUB_RUN_NUMBER})" \
+            --notes "A test build of Scout from commit ${GITHUB_SHA::7}. It installs as **Scout Preview**, next to the real app, and each new preview installs over the last.
+
+          **To install:** on your Android phone, open this page and tap \`scout-preview.apk\`. Android will ask you to allow installs from your browser: allow it, install, then turn that setting off again.
+
+          **What to try:** [the 10-minute checklist](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/TESTING.md).
+
+          Not for everyday use: it's a test build, not reviewed by Google Play."
