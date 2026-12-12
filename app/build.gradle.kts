@@ -51,6 +51,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Device tests each start from a fresh install (see AppFlowsTest).
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        // Firebase, only for Pack alerts (docs/HOSTING.md). Empty means "no family alerts in this build".
+        firebase(System.getenv("FIREBASE_APP_ID"))
     }
 
     signingConfigs {
@@ -76,6 +78,8 @@ android {
         debug {
             // A kennel running on this computer, as the emulator sees it.
             buildConfigField("String", "KENNEL_URL", "\"http://10.0.2.2:8080\"")
+            // Pack alerts need the real server and Firebase, so they're off in debug builds.
+            firebase(null)
         }
         release {
             // kennel on Cloud Run (docs/HOSTING.md). Users can still turn link following off.
@@ -93,6 +97,8 @@ android {
             versionNameSuffix = "-preview." + (System.getenv("GITHUB_RUN_NUMBER") ?: "local")
             signingConfig = signingConfigs.findByName("preview") ?: signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+            // Registered in Firebase as its own app.
+            firebase(System.getenv("FIREBASE_APP_ID_PREVIEW"))
             // Real phones are ARM. Leaving out the x86 copies of ML Kit's native code (for emulators
             // and Intel PCs) roughly halves the download. Play builds are split per chip anyway.
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -129,6 +135,19 @@ android {
     }
 }
 
+/**
+ * Firebase settings come from GitHub repository variables (FIREBASE_*), not from a committed
+ * google-services.json. With no app ID the app simply has no family alerts.
+ */
+fun com.android.build.api.dsl.VariantDimension.firebase(appId: String?) {
+    val on = !appId.isNullOrBlank() && !System.getenv("FIREBASE_API_KEY").isNullOrBlank()
+    fun field(name: String, value: String?) = buildConfigField("String", name, "\"${if (on) value.orEmpty() else ""}\"")
+    field("FIREBASE_APP_ID", appId)
+    field("FIREBASE_API_KEY", System.getenv("FIREBASE_API_KEY"))
+    field("FIREBASE_PROJECT", System.getenv("FIREBASE_PROJECT"))
+    field("FIREBASE_SENDER_ID", System.getenv("FIREBASE_SENDER_ID"))
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
@@ -141,6 +160,11 @@ ksp {
 
 dependencies {
     implementation(project(":engine"))
+    implementation(project(":pack"))
+    implementation(libs.tink.android)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.zxing.core)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

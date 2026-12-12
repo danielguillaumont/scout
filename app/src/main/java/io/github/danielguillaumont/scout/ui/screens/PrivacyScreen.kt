@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +67,7 @@ fun PrivacyScreen(settings: Settings, linkServer: Boolean, onBack: () -> Unit, o
             if (settings.keepText) R.string.privacy_history_text else R.string.privacy_history_body,
         )
         Item(Icons.Rounded.VolumeUp, R.string.privacy_voice, R.string.privacy_your_phone, Tone.GOOD, R.string.privacy_voice_body)
-        Item(Icons.Rounded.Schedule, R.string.privacy_later, R.string.privacy_not_yet, Tone.NEUTRAL, R.string.privacy_later_body)
+        Item(Icons.Rounded.Groups, R.string.privacy_pack, R.string.privacy_pack_status, Tone.SOME, R.string.privacy_pack_body)
 
         Text(stringResource(R.string.privacy_no_tracking), style = MaterialTheme.typography.titleMedium)
         LinkButton(stringResource(R.string.privacy_policy), { Intents.web(context, POLICY_URL) })

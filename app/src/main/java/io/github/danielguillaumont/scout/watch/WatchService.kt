@@ -42,7 +42,11 @@ class WatchService : NotificationListenerService() {
             val prefs = app.settings.settings.first().watch
             if (prefs.apps.isEmpty() || sbn.packageName !in prefs.apps) return@launch
             val posted = read(sbn) ?: return@launch
-            app.watcher.consider(posted, prefs)?.let { WatchAlerts.post(this@WatchService, it) }
+            app.watcher.consider(posted, prefs)?.let {
+                WatchAlerts.post(this@WatchService, it)
+                // Your Pack: the guardians hear about it too (verdict and red flags only).
+                app.pack.onVerdict(it.verdict, it.flagIds, it.appLabel)
+            }
         }
     }
 

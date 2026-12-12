@@ -183,6 +183,17 @@ class AppFlowsTest {
         waitFor(R.string.emergency_calm)
     }
 
+    // ---------- Your Pack ----------
+
+    @Test
+    fun packOpensFromHomeAndExplainsDebugBuilds() {
+        launchHome()
+        tap(R.string.pack_title)
+        waitFor(R.string.pack_intro)
+        // Debug builds have no Firebase, so the screen says so instead of offering pairing.
+        waitFor(R.string.pack_unavailable)
+    }
+
     // ---------- Helpers ----------
 
     private fun launch(intent: Intent? = null) {

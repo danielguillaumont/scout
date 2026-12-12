@@ -116,7 +116,10 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
             // Samples have made-up links: never send them to the server.
             val (analysis, server) = if (source == CheckSource.SAMPLE) offline to ServerCheck.Off else followLinks(text, offline, source)
             val keep = scout.settings.settings.first().keepText
-            if (source != CheckSource.SAMPLE) scout.checks.save(analysis, source, keep)
+            if (source != CheckSource.SAMPLE) {
+                scout.checks.save(analysis, source, keep)
+                tellPack(analysis)
+            }
             val elapsed = System.currentTimeMillis() - started
             if (elapsed < Motion.SNIFF_MIN_MS) delay(Motion.SNIFF_MIN_MS - elapsed)
             _check.value = CheckState.Done(analysis, source, server = server)
@@ -138,6 +141,7 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
             val (analysis, server) = followLinks(scan.text, offline, actualSource)
             val keep = scout.settings.settings.first().keepText
             scout.checks.save(analysis, actualSource, keep)
+            tellPack(analysis)
             val elapsed = System.currentTimeMillis() - started
             if (elapsed < Motion.SNIFF_MIN_MS) delay(Motion.SNIFF_MIN_MS - elapsed)
             _check.value = CheckState.Done(analysis, actualSource, image = scan, qr = scan.qrValues.firstOrNull(), server = server)
@@ -153,6 +157,7 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
             val (analysis, server) = followLinks(value, offline, CheckSource.QR)
             val keep = scout.settings.settings.first().keepText
             scout.checks.save(analysis, CheckSource.QR, keep)
+            tellPack(analysis)
             val elapsed = System.currentTimeMillis() - started
             if (elapsed < Motion.SNIFF_MIN_MS) delay(Motion.SNIFF_MIN_MS - elapsed)
             _check.value = CheckState.Done(analysis, CheckSource.QR, qr = value, server = server)
@@ -174,6 +179,12 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
         if (reports.isEmpty()) return offline to ServerCheck.Unavailable
         val analysis = withContext(Dispatchers.Default) { scout.engine.analyze(text, reports) }
         return analysis to ServerCheck.Done(reports)
+    }
+
+    /** Your Pack: a likely scam is shared with the people looking out for this person (red flags only). */
+    private fun tellPack(analysis: Analysis) {
+        if (analysis.verdict != Verdict.LIKELY_SCAM) return
+        scout.applicationScope.launch { scout.pack.onVerdict(analysis.verdict, analysis.hits.map { it.flag.id }, "Scout") }
     }
 
     fun setOfflineLinks(on: Boolean) = viewModelScope.launch { scout.settings.setOfflineLinks(on) }

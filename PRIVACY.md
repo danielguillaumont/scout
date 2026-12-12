@@ -48,6 +48,28 @@ The server runs on Google Cloud Run in the United States (Iowa), in Scout's own 
 project. Google hosts it and doesn't get anything from Scout beyond what any hosting provider sees.
 The source code is public in the [`kennel/`](kennel) folder.
 
+### Your Pack (family alerts), only if you pair with someone
+
+Your Pack lets people look out for each other. Pairing happens in person: one phone shows a QR
+code, the other scans it, and **both people agree** on their own phones.
+
+- When Scout sees a **likely scam** on a phone, the people looking out for its owner get a
+  heads-up with the **red flags** (like "asks for gift cards") and the **app** it was in.
+  **Never the message**, who sent it or anything else on the phone. The alert format has no place
+  for a message.
+- Each alert is **end-to-end encrypted** (HPKE: X25519 and ChaCha20-Poly1305, through Google's
+  Tink library) on the sending phone, so only the receiving phone can read it.
+- It travels through Scout's server and Google's Firebase Cloud Messaging. They see an encrypted
+  box and the receiving phone's push token, nothing more. The server keeps nothing and logs only
+  whether sending worked.
+- To receive alerts, a phone registers with Firebase Cloud Messaging (Google). Scout does this
+  only once you use Your Pack, and unregisters when you leave your last pack. Google's
+  [Firebase privacy information](https://firebase.google.com/support/privacy) applies to that.
+- The person being looked out for sees every alert sent about them in Your Pack. Either person
+  can leave at any time; the other phone is told.
+- Pack names, keys and alerts are stored on the phone, encrypted with a key kept in the Android
+  Keystore, and are not backed up.
+
 ### Google's ML Kit
 
 Scout reads screenshots and QR codes with Google's ML Kit, which runs on your phone. Google says ML

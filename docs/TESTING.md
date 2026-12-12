@@ -66,8 +66,8 @@ Tick each one, and note anything that looks wrong, is confusing, or crashes. A s
 
 - [ ] **Daily Walk:** do one walk (5 messages). Biscuits and the Field Guide update at the end.
 - [ ] **I think I've been scammed:** open it and read the first steps. Clear?
-- [ ] **Settings → Your data:** the "What leaves your phone" page says only links are sent to Scout's
-      server, and never your messages.
+- [ ] **Settings → Your data:** the "What leaves your phone" page says your messages are never sent;
+      only links, and Pack alerts if you pair.
 - [ ] **Following links:** check the CRA example from step 1 again. Below the answer, Scout shows where
       the link really goes ("Scout followed it for you"). The first check after a quiet spell can take a
       few seconds while the server wakes up.
@@ -78,9 +78,23 @@ Tick each one, and note anything that looks wrong, is confusing, or crashes. A s
       call or text them.
 - [ ] Turn the phone sideways, and try dark mode. Nothing should be cut off.
 
-## Not testable yet
+### 5. Your Pack, with a second phone (5 min)
 
-- **Family alerts** need the pairing and encryption work (M10), which isn't built yet.
+You need two phones with Scout Preview, side by side. Call them **A** (looks out) and **B** (is looked
+out for). Both need internet.
+
+- [ ] On both: Home → **Your Pack**, enter a name.
+- [ ] On A: **Show my code**. Allow notifications if asked. A QR code appears.
+- [ ] On B: **Scan their code**, scan A's screen. B explains what A will see and asks first. Tap **Yes**.
+      B shows A as "Waiting for … to agree".
+- [ ] On A: within a few seconds a notification says B wants to join; Your Pack shows **Agree**. Tap it.
+- [ ] On B: a notification says you're in A's pack; A now shows as looking out for you.
+- [ ] On B: check the CRA example (**Likely scam**). Within a few seconds A gets
+      "Scout growled on B's phone" with the red flags and "in Scout", and no message text.
+      B's Your Pack lists the alert under **Recent alerts** as sent.
+- [ ] On B: check the family example (no red flags). A gets nothing.
+- [ ] On either: **Leave**. The other phone gets a notification and the person disappears.
+- [ ] Scanning the same code again after pairing, or after 10 minutes, says it ran out.
 
 ## Reporting what you find
 

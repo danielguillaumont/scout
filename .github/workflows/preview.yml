@@ -46,6 +46,11 @@ jobs:
         env:
           SCOUT_PREVIEW_KEYSTORE: ${{ runner.temp }}/preview.jks
           SCOUT_PREVIEW_KEYSTORE_PASSWORD: ${{ secrets.SCOUT_PREVIEW_KEYSTORE_PASSWORD }}
+          # Pack alerts (Firebase). Repository variables; Firebase API keys aren't secrets.
+          FIREBASE_APP_ID_PREVIEW: ${{ vars.FIREBASE_APP_ID_PREVIEW }}
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+          FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
         run: |
           ./gradlew :app:assemblePreview --stacktrace
           cp app/build/outputs/apk/preview/app-preview.apk scout-preview.apk

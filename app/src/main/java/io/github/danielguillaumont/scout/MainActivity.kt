@@ -29,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.danielguillaumont.scout.data.CheckSource
 import io.github.danielguillaumont.scout.engine.Verdict
+import io.github.danielguillaumont.scout.family.PackNotify
 import io.github.danielguillaumont.scout.scan.QrScanner
 import io.github.danielguillaumont.scout.ui.CheckState
 import io.github.danielguillaumont.scout.ui.ScoutViewModel
@@ -38,6 +39,7 @@ import io.github.danielguillaumont.scout.ui.screens.EmergencyScreen
 import io.github.danielguillaumont.scout.ui.screens.FieldGuideScreen
 import io.github.danielguillaumont.scout.ui.screens.HomeScreen
 import io.github.danielguillaumont.scout.ui.screens.OnboardingScreen
+import io.github.danielguillaumont.scout.ui.screens.PackScreen
 import io.github.danielguillaumont.scout.ui.screens.PrivacyScreen
 import io.github.danielguillaumont.scout.ui.screens.SAMPLE_SCAM
 import io.github.danielguillaumont.scout.ui.screens.SettingsScreen
@@ -66,6 +68,7 @@ object Routes {
     const val GUIDE = "guide"
     const val WATCH = "watch"
     const val PRIVACY = "privacy"
+    const val PACK = "pack"
 
     fun walkRecap(earned: Int) = "walk/recap/$earned"
 
@@ -83,6 +86,9 @@ sealed interface Incoming {
 
     /** The Quick Settings tile: check what was copied, or let the user type if nothing was. */
     data class Copied(val text: String?) : Incoming
+
+    /** A Pack notification. */
+    data object Pack : Incoming
 }
 
 class MainActivity : ComponentActivity() {
@@ -141,6 +147,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             CheckTileService.ACTION_CHECK_CLIPBOARD -> readClipboardOnFocus = true
+            PackNotify.ACTION_OPEN -> incoming.value = Incoming.Pack
             WatchAlerts.ACTION_OPEN -> {
                 intent.getStringExtra(WatchAlerts.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { incoming.value = Incoming.Watch(it) }
             }
@@ -187,6 +194,10 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
             is Incoming.Watch -> {
                 vm.check(s.text, CheckSource.WATCH)
                 nav.navigate(Routes.VERDICT) { launchSingleTop = true }
+                incoming.value = null
+            }
+            Incoming.Pack -> {
+                nav.navigate(Routes.PACK) { launchSingleTop = true }
                 incoming.value = null
             }
             null -> Unit
@@ -260,6 +271,7 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 today = vm.today(),
                 onWalk = { nav.navigate(Routes.WALK) },
                 onGuide = { nav.navigate(Routes.GUIDE) },
+                onPack = { nav.navigate(Routes.PACK) },
             )
         }
         composable(Routes.CHECK) {
@@ -378,6 +390,9 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
                 onDeleteAll = { vm.deleteAll() },
                 onDesignSystem = { nav.navigate(Routes.DESIGN) },
             )
+        }
+        composable(Routes.PACK) {
+            PackScreen(pack = (context.applicationContext as ScoutApp).pack, onBack = { nav.popBackStack() })
         }
         composable(Routes.DESIGN) {
             Box(Modifier.systemBarsPadding()) { DesignSystemScreen() }

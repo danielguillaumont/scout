@@ -63,6 +63,7 @@ fun HomeScreen(
     today: Long = 0,
     onWalk: () -> Unit = {},
     onGuide: () -> Unit = {},
+    onPack: () -> Unit = {},
     extraActions: @Composable () -> Unit = {},
 ) {
     val simple = ScoutTheme.simple
@@ -135,6 +136,10 @@ fun HomeScreen(
             } else {
                 recent.take(5).forEach { RecentRow(it, onClick = { onOpenCheck(it.id) }) }
             }
+        }
+        PaperCard(onClick = onPack) {
+            Text(stringResource(R.string.pack_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.pack_home_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         LinkButton(stringResource(R.string.action_been_scammed), onEmergency, Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(24.dp))
