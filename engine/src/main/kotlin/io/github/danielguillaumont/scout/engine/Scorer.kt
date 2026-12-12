@@ -31,6 +31,9 @@ class HeuristicScorer : Scorer {
         if (PRETENDING in groups && PAYMENT in groups) z += 1.5
         if (PRESSURE in groups && (PAYMENT in groups || suspectLink)) z += 0.8
         if (PRETENDING in groups && (suspectLink || PHONY_LINKS in groups)) z += 0.8
+        // "Your account will be suspended. Verify here: <link>". A threat plus a link to tap is the
+        // classic shape, even when the text doesn't say who it's from.
+        if (hits.any { it.flag.id == "PR02" } && suspectLink) z += 0.4
         if (PRETENDING in groups && PRESSURE in groups) z += 1.0
         if (groups.size >= 3) z += 0.7
         // Paying a "new account" is worth checking by phone first, even with nothing else wrong.

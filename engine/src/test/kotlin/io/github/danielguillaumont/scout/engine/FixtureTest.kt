@@ -237,6 +237,9 @@ class FixtureTest {
         // Recent delivery and utility smishing. The text alone can't prove these are fake, so "check first".
         Case("Canada Post: Your parcel cannot be delivered due to an incomplete address. Please confirm your address: https://cp-parcel-info.com/a1", BE_CAREFUL, setOf("PT03")),
         Case("Auspost: Your parcel was returned to the warehouse. Please confirm your delivery address: https://parcel-help.com/a", BE_CAREFUL, setOf("PT03")),
+        // A threat plus a link to tap, even when the text doesn't say who it's from.
+        Case("Your account may be suspended. Please complete verification: https://acct-verify-now.com/x", BE_CAREFUL, setOf("PR02")),
+        Case("From Three: We failed to take your bill. Pay via https://three-billing.com/p or services will be suspended.", BE_CAREFUL, setOf("PR02")),
         Case("Dear consumer, your electricity will be cut tonight at 9:30 pm because your last bill was not updated. Contact the electricity officer at 416-555-0142.", BE_CAREFUL, setOf("PT08", "PR02")),
     )
 
