@@ -4,7 +4,12 @@ Every change to `main` builds a test version called **Scout Preview** and posts 
 [preview release page](https://github.com/danielguillaumont/scout/releases/tag/preview). It's the
 same app that would go to Google Play, with its own name, so it installs next to the real one.
 
-You need an Android phone running Android 8 or newer.
+You need an Android phone running Android 8 or newer. The preview is built for phone chips (ARM)
+only, so it won't install on an emulator or an Intel Chromebook: use `./gradlew installDebug` there.
+
+Much of this checklist also runs automatically: `AppFlowsTest` taps through the same screens on an
+emulator on every change. A real phone still catches what it can't, such as how things look and feel,
+the share menu in other apps, the real tile, the camera and real incoming messages.
 
 ## Install it (2 minutes)
 
