@@ -52,15 +52,26 @@ object Rules {
         rx("""\b(click|tap|visit|go to|open|call|reply|text back|log ?in|sign ?in|follow (the|this) link|link below)\b""")
 
     /**
-     * Payment diversion: "our bank details have changed", "pay the rent to my new account". The classic
-     * invoice and landlord fraud. The scorer treats it as a reason to check before paying.
+     * "You've won $2,000! To claim, call ..." A prize you never entered for, collected by contacting
+     * them. The scorer treats a won prize plus a claim-by-contact ask as worth checking.
      */
+    val prizeWon =
+        rx(
+            """\b(you('ve| have)? (won|been awarded)|winner|(was|were|has been|have been) awarded|awarded (a|an|you)|guaranteed (a )?(prize|award|cash)|(bonus|caller|cash) prize)\b"""
+        )
+    val claimAsk = rx("""\b(to (claim|collect|redeem)|claim (it|now|today|yours|your \w+))\b""")
+    val contactVerb = rx("""\b(call|dial|text|txt|reply|send)\b""")
+
     /** "If you didn't make this purchase, call ..." The refund call-back trick. */
     val callBack =
         rx(
             """\b(if (this was not you|this wasn'?t you|you (did not|didn'?t|do not|don'?t) (make|place|authori[sz]e|recogni[sz]e|request|order)( (this|the) (purchase|order|charge|payment))?)|to (cancel|dispute) (this|the|your) (order|purchase|charge|payment|transaction))\b"""
         )
 
+    /**
+     * Payment diversion: "our bank details have changed", "pay the rent to my new account". The classic
+     * invoice and landlord fraud. The scorer treats it as a reason to check before paying.
+     */
     val accountChange =
         rx(
             """\b((bank|banking|account|payment) (details|information|info) (have |has )?(changed|been updated)|(to|into) (my|our|the) new (bank )?account|new (bank|banking) (details|information|info))\b"""
@@ -74,7 +85,7 @@ object Rules {
             """\b(within|in the next|in|before)\s+(\d{1,3}|one|two|three|twenty[- ]?four|forty[- ]?eight)\s*(hours?|hrs?|h|minutes?|mins?|days?)\b"""
         ),
         rx(
-            """\b(urgent(ly)?|immediately|act now|(pay|respond|call|reply) now|(today|tonight) (or|to avoid)|right away|asap|final (notice|warning|reminder|attempt)|last (chance|warning|notice|attempt)|expires? (today|tonight|soon)|today only|time[- ]sensitive|respond now|without delay|as soon as possible)\b"""
+            """\b(urgent(ly)?|immediately|act now|(pay|respond|call|reply) now|(today|tonight) (or|to avoid)|right away|asap|final (notice|warning|reminder|attempt)|(2nd|second|3rd|third) attempt|last (chance|warning|notice|attempt)|expires? (today|tonight|soon)|today only|time[- ]sensitive|respond now|without delay|as soon as possible)\b"""
         ),
     )
     private val pr02 = whenAlso(
@@ -84,7 +95,7 @@ object Rules {
     ) { true }
     private val pr03 = anyOf(
         rx(
-            """\b(you('ve| have)? (won|been selected)|winner|congratulations|claim (your|the) (prize|reward|gift|refund|money|funds)|free (gift|iphone|ipad|reward|money)|unclaimed (refund|funds|prize|money)|cash prize|lottery|jackpot|eligible for (a|your) (refund|rebate|payment|grant)|tax refund|you('re| are) owed|(loan|debt) (forgiveness|relief|cancel+ation)|eligible for (forgiveness|relief|compensation|a (loan|grant|settlement)))\b"""
+            """\b(you('ve| have)? (won|been selected)|winner|congratulations|claim (your|the) (prize|reward|gift|refund|money|funds)|(was|were|has been|have been|been) awarded|awarded (a|an|you)|guaranteed (a )?(prize|award|cash)|(bonus|caller) prize|won (a |an )?(guaranteed |free )?[$£€]?\d|free (gift|iphone|ipad|reward|money)|unclaimed (refund|funds|prize|money)|cash prize|lottery|jackpot|eligible for (a|your) (refund|rebate|payment|grant)|tax refund|you('re| are) owed|(loan|debt) (forgiveness|relief|cancel+ation)|eligible for (forgiveness|relief|compensation|a (loan|grant|settlement)))\b"""
         ),
     )
     private val newNumber =
