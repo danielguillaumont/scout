@@ -86,10 +86,11 @@ flowchart LR
 | App tests, including a grade-6 reading level for every string Scout says | 35 passing |
 | `kennel` Docker image: builds, runs read-only, refuses the cloud metadata address, keeps URLs out of its logs | Checked on every change |
 | Minified (R8) release build | Built on every change |
+| Device tests: an emulator taps through first run, checking, share, paste, the tile path, settings, privacy, On Watch, Daily Walk and help | 16 passing, on every change |
 | False alarms on 911 held-out real texts (UCI SMS Spam Collection) | 0 ([EVAL.md](EVAL.md)) |
 | Trained model vs. hand-tuned weights | Not shipped: it fails the ship check ([EVAL.md](EVAL.md)) |
 
-Run them all with `./gradlew check`.
+Run them all with `./gradlew check` (and `./gradlew connectedDebugAndroidTest` with an emulator or phone attached).
 
 ## Privacy
 

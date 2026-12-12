@@ -93,6 +93,9 @@ android {
             versionNameSuffix = "-preview." + (System.getenv("GITHUB_RUN_NUMBER") ?: "local")
             signingConfig = signingConfigs.findByName("preview") ?: signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+            // Real phones are ARM. Leaving out the x86 copies of ML Kit's native code (for emulators
+            // and Intel PCs) roughly halves the download. Play builds are split per chip anyway.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
 

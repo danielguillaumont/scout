@@ -8,6 +8,8 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 - **Scout Preview:** every change to main builds the release version as a separate "Scout Preview"
   app and posts it on the `preview` pre-release, ready to install on a phone. Each new preview installs
   over the last. A 10-minute phone checklist is in [docs/TESTING.md](docs/TESTING.md).
+- **Device tests:** 16 tests tap through the real app on an emulator on every change.
+- The preview leaves out the x86 copies of ML Kit's native code, roughly halving the download.
 
 ### Detection
 - Catches "You've won! To claim, call ..." prize texts, including "2nd attempt to contact you".
