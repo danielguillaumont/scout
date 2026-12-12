@@ -58,7 +58,8 @@ host `kennel` (see [kennel/README.md](../kennel/README.md)) and set `KENNEL_URL`
 - [ ] Signing key created and backed up; Play App Signing on.
 - [ ] Privacy policy URL: `https://github.com/danielguillaumont/scout/blob/main/PRIVACY.md`.
 - [ ] Data safety form from [docs/store/DATA_SAFETY.md](store/DATA_SAFETY.md).
-- [ ] Store listing from [docs/store/LISTING.md](store/LISTING.md); screenshots from `docs/screenshots`.
+- [ ] Store listing from [docs/store/LISTING.md](store/LISTING.md); screenshots and feature graphic
+      from [docs/store/screenshots](store/screenshots/) (Play-sized, made by the **Store screenshots** workflow).
 - [ ] On Watch tested on a real phone, including the Play notification-access declaration.
 - [ ] Trademark search for "Scout" in the app category (fallback names: Sniffer, Snout).
 - [ ] Accessibility Scanner pass on a real device.
