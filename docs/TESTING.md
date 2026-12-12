@@ -66,8 +66,13 @@ Tick each one, and note anything that looks wrong, is confusing, or crashes. A s
 
 - [ ] **Daily Walk:** do one walk (5 messages). Biscuits and the Field Guide update at the end.
 - [ ] **I think I've been scammed:** open it and read the first steps. Clear?
-- [ ] **Settings → Your data:** the "What leaves your phone" page says this version has no server, and
-      links are checked on your phone only.
+- [ ] **Settings → Your data:** the "What leaves your phone" page says only links are sent to Scout's
+      server, and never your messages.
+- [ ] **Following links:** check the CRA example from step 1 again. Below the answer, Scout shows where
+      the link really goes ("Scout followed it for you"). The first check after a quiet spell can take a
+      few seconds while the server wakes up.
+- [ ] **Settings → Check without opening links:** turn it on, check the CRA example again: you still get
+      **Likely scam**, without the "followed it" part. Turn it back off.
 - [ ] **Settings → Simple mode:** bigger text and buttons. Turn it back off.
 - [ ] **Settings → My person:** add a name and number. After a **Likely scam** answer, Scout offers to
       call or text them.
@@ -75,9 +80,7 @@ Tick each one, and note anything that looks wrong, is confusing, or crashes. A s
 
 ## Not testable yet
 
-- **Following links** ("Scout followed it for you") needs the link server to be hosted. Until then the
-  preview checks links on the phone only, which is expected.
-- **Family alerts** need Firebase, which isn't set up yet.
+- **Family alerts** need the pairing and encryption work (M10), which isn't built yet.
 
 ## Reporting what you find
 

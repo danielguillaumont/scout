@@ -4,6 +4,12 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Link following
+- The link server (kennel) is hosted on Google Cloud Run with tight cost limits, and release and
+  preview builds use it. Scout can now show where a link really goes, how old the site is and
+  whether the page asks for a password. Turn it off in **Settings → What leaves your phone**.
+  See [docs/HOSTING.md](docs/HOSTING.md).
+
 ### Testing
 - **Scout Preview:** every change to main builds the release version as a separate "Scout Preview"
   app and posts it on the `preview` pre-release, ready to install on a phone. Each new preview installs
