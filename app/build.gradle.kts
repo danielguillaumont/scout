@@ -78,8 +78,8 @@ android {
             buildConfigField("String", "KENNEL_URL", "\"http://10.0.2.2:8080\"")
         }
         release {
-            // Empty until kennel is hosted: link following is off and the app stays fully offline.
-            buildConfigField("String", "KENNEL_URL", "\"\"")
+            // kennel on Cloud Run (docs/HOSTING.md). Users can still turn link following off.
+            buildConfigField("String", "KENNEL_URL", "\"https://kennel-je57fp7eea-uc.a.run.app\"")
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")

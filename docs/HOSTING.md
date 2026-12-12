@@ -1,7 +1,7 @@
 # Hosting kennel (the link server)
 
 `kennel` runs on **Google Cloud Run** in the Scout Firebase project (`scout-26fec`), region
-`us-central1`. GitHub Actions deploys it ([deploy-kennel.yml](../.github/workflows/deploy-kennel.yml))
+`us-central1`, at `https://kennel-je57fp7eea-uc.a.run.app`. GitHub Actions deploys it ([deploy-kennel.yml](../.github/workflows/deploy-kennel.yml))
 whenever the server code changes on `main`, and you can run it by hand from the Actions tab.
 
 ## Keeping the bill near zero

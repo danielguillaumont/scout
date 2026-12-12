@@ -30,7 +30,7 @@ class KennelClient(private val baseUrl: String) {
             val conn = URL("$baseUrl/v1/inspect").openConnection() as HttpURLConnection
             try {
                 conn.connectTimeout = 3_000
-                conn.readTimeout = 7_000
+                conn.readTimeout = 12_000 // room for a Cloud Run cold start; the on-phone answer shows first
                 conn.requestMethod = "POST"
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "application/json")

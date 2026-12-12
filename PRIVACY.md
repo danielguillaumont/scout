@@ -44,7 +44,9 @@ asks for a password or card number.
   for that website's ending) about **the website's name only**.
 - Turn this off any time: **Settings → What leaves your phone → Check without opening links**.
 
-Release builds of Scout don't have a server yet, so today they don't send links anywhere.
+The server runs on Google Cloud Run in the United States (Iowa), in Scout's own Google Cloud
+project. Google hosts it and doesn't get anything from Scout beyond what any hosting provider sees.
+The source code is public in the [`kennel/`](kennel) folder.
 
 ### Google's ML Kit
 
