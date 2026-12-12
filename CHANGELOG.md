@@ -20,6 +20,10 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
   whether the page asks for a password. Turn it off in **Settings → What leaves your phone**.
   See [docs/HOSTING.md](docs/HOSTING.md).
 
+### Store
+- Play-sized store screenshots (1080×1920) and the 1024×500 feature graphic, made on an emulator by
+  the new **Store screenshots** workflow, in `docs/store/screenshots/`.
+
 ### Testing
 - **Scout Preview:** every change to main builds the release version as a separate "Scout Preview"
   app and posts it on the `preview` pre-release, ready to install on a phone. Each new preview installs

@@ -139,7 +139,7 @@ To build it yourself, you need JDK 17+ and the Android SDK.
 - [ ] **M6** A small trained model, with measured precision and recall in `EVAL.md` *(pipeline, loader and held-out numbers done; the trained model doesn't beat the hand-tuned one yet, so it isn't shipped)*
 - [ ] **M9** On Watch: opt-in checking of incoming notifications *(built; waiting for an on-device test)*
 - [ ] **M10** Family alerts: end-to-end encrypted, never including the message *(built: QR pairing, HPKE, relay through kennel and FCM, the Pack screen; waiting for a two-phone test)*
-- [ ] **M11** Play Store release *(done: privacy policy, Data safety draft, Quick Settings tile, release signing and workflow, store text. Left: signing key, device tests, store screenshots)*
+- [ ] **M11** Play Store release *(done: privacy policy, Data safety draft, Quick Settings tile, release signing and workflow, store text, Play-sized screenshots and feature graphic. Left: signing key, Play Console setup, real-phone tests)*
 
 ## Contributing
 

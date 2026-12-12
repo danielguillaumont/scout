@@ -31,6 +31,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
@@ -90,10 +91,17 @@ class StoreScreenshots {
         runBlocking {
             app.settings.setOnboarded(true)
             app.settings.setPerson(MyPerson("Priya", "5551234567"))
+            // The test build has no link server; without this the link panel would say so.
+            app.settings.setOfflineLinks(true)
         }
+        // No "copied" popup over the app, and a clean status bar (9:41, full battery and signal).
+        shell("device_config put systemui clipboard_overlay_enabled false")
+        cleanStatusBar()
         instrumentation.runOnMainSync {
             ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("sms", SCAM))
         }
+        // Android shows a "copied" preview for a few seconds; let it go away before the first shot.
+        Thread.sleep(8_000)
         scenario = ActivityScenario.launch(MainActivity::class.java)
 
         waitFor(R.string.action_paste_and_check)
@@ -104,11 +112,13 @@ class StoreScreenshots {
         Thread.sleep(1_500) // let Scout finish growling
         shot("2-verdict")
 
-        scrollTo(ctx.getString(R.string.verdict_red_flags))
-        shot("3-what-scout-found")
-
         scrollTo(ctx.getString(R.string.action_call_name, "Priya"))
         shot("4-call-your-person")
+
+        // "How Scout knows": the real website, the look-alike and the score.
+        // The link panel ("Really goes to") with the highlighted message just below it.
+        scrollTo("Claim your deposit")
+        shot("3-the-link")
 
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -117,6 +127,8 @@ class StoreScreenshots {
         shot("5-daily-walk")
 
         scenario?.close()
+        // The privacy page as most people see it: link following on (the default).
+        runBlocking { app.settings.setOfflineLinks(false) }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         val settings = ctx.getString(R.string.home_settings)
         compose.waitUntil(TIMEOUT) { compose.onAllNodesWithContentDescription(settings).fetchSemanticsNodes().isNotEmpty() }
@@ -124,6 +136,16 @@ class StoreScreenshots {
         tap(R.string.privacy_title)
         waitFor(R.string.privacy_intro)
         shot("6-private-by-design")
+    }
+
+    private fun cleanStatusBar() {
+        shell("settings put global sysui_demo_allowed 1")
+        val demo = "am broadcast -a com.android.systemui.demo -e command"
+        shell("$demo enter")
+        shell("$demo clock -e hhmm 0941")
+        shell("$demo battery -e level 100 -e plugged false")
+        shell("$demo network -e wifi show -e level 4 -e fully true -e mobile show -e level 4 -e datatype none")
+        shell("$demo notifications -e visible false")
     }
 
     private fun shot(name: String) {
@@ -187,9 +209,12 @@ class FeatureGraphicShot {
                     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Center) {
                         Text(
                             "Check before you tap.",
-                            fontSize = with(d) { 44.toSp() },
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground,
+                            style = TextStyle(
+                                fontSize = with(d) { 48.toSp() },
+                                lineHeight = with(d) { 56.toSp() },
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            ),
                         )
                         Box(Modifier.padding(top = with(d) { 20.toDp() })) {
                             Column(
@@ -201,18 +226,27 @@ class FeatureGraphicShot {
                             ) {
                                 Text(
                                     "CRA FINAL NOTICE: claim your \$384.20 refund before it expires: cra-refund-claim.com",
-                                    fontSize = with(d) { 24.toSp() },
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = TextStyle(
+                                        fontSize = with(d) { 26.toSp() },
+                                        lineHeight = with(d) { 36.toSp() },
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    ),
                                 )
-                                Text(
-                                    "Likely scam",
-                                    fontSize = with(d) { 26.toSp() },
-                                    fontWeight = FontWeight.Bold,
-                                    color = c.scamText,
-                                    modifier = Modifier
+                                Box(
+                                    Modifier
                                         .background(c.scamTint, RoundedCornerShape(with(d) { 14.toDp() }))
                                         .padding(horizontal = 16.dp, vertical = 6.dp),
-                                )
+                                ) {
+                                    Text(
+                                        "Likely scam",
+                                        style = TextStyle(
+                                            fontSize = with(d) { 28.toSp() },
+                                            lineHeight = with(d) { 36.toSp() },
+                                            fontWeight = FontWeight.Bold,
+                                            color = c.scamText,
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }

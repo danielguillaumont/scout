@@ -66,20 +66,22 @@ PRIVATE BY DESIGN
 Scout can't promise a message is safe. No app can. But it can help you stop, look and check before you tap, pay or reply.
 ```
 
-## Screenshots (phone, 1080×1920 or larger)
+## Screenshots and feature graphic
 
-Captions from BRAND.md §11. The four in `docs/screenshots/` cover 2, 3, 5 and part of 1; the rest
-need a device session.
+Ready to upload, in [`store/screenshots/`](screenshots/): 1080×1920 phone screenshots and the
+1024×500 feature graphic. Play rejects screenshots whose long side is more than twice the short
+side, so the 1080×2400 design shots in `docs/screenshots/` can't be used. To make a fresh set after a
+UI change, run **Store screenshots** from the Actions tab and download its artifact.
 
-1. "Share any message to Scout": home screen (Sniff)
-2. "Get a clear answer in seconds": `verdict-scam.png` (Growl)
-3. "See exactly what's wrong": `link-panel.png`
-4. "Loop in your person with one tap": verdict with the Call button (Pack)
-5. "Learn the 4 P's in 90 seconds a day": `walk-point.png`
-6. "Private by design": What leaves your phone (Nap)
-
-Feature graphic (1024×500): Scout in the Growl pose next to a phone showing a fake
-"CRA FINAL NOTICE" text.
+| File | Caption (BRAND.md §11) |
+|---|---|
+| `1-home.png` | Share any message to Scout |
+| `2-verdict.png` | Get a clear answer in seconds |
+| `3-the-link.png` | See exactly what's wrong |
+| `4-call-your-person.png` | Loop in your person with one tap |
+| `5-daily-walk.png` | Learn the 4 P's in 90 seconds a day |
+| `6-private-by-design.png` | Private by design |
+| `feature-graphic.png` | Feature graphic: Scout growling at a fake CRA text |
 
 ## Sensitive permission declaration (notification access)
 
