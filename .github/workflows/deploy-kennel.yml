@@ -1,0 +1,70 @@
+name: Deploy kennel
+
+# Builds the link server image and deploys it to Cloud Run, with limits that keep the bill near
+# zero. One-time setup: kennel/deploy/setup-gcp.sh, then the repository variables it prints.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kennel/**"
+      - "engine/src/main/**"
+      - "gradle/**"
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - ".github/workflows/deploy-kennel.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-kennel
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # lets GitHub prove its identity to Google; no keys are stored
+
+jobs:
+  deploy:
+    if: vars.GCP_WIF_PROVIDER != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/kennel/kennel:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+          docker build -f kennel/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+      # Cost limits: at most 1 instance, none when idle, CPU only while handling a request,
+      # the smallest memory that runs the JVM comfortably, and 16 requests at a time (kennel's own limit).
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy kennel \
+            --image "$IMAGE" \
+            --region "${{ vars.GCP_REGION }}" \
+            --service-account "${{ vars.GCP_RUNTIME_SA }}" \
+            --allow-unauthenticated \
+            --min-instances 0 \
+            --max-instances 1 \
+            --concurrency 16 \
+            --cpu 1 \
+            --memory 512Mi \
+            --cpu-throttling \
+            --timeout 30 \
+            --port 8080 \
+            --quiet
+      - name: Check it answers
+        run: |
+          url="$(gcloud run services describe kennel --region "${{ vars.GCP_REGION }}" --format='value(status.url)')"
+          echo "Deployed at $url"
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 20 "$url/health" | grep -q ok; then echo "Healthy"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::$url/health did not answer"; exit 1
