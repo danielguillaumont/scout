@@ -21,7 +21,8 @@ the form's wording changes, and two answers below are judgment calls (marked ⚖
 | App info and performance → diagnostics | ⚖️ **Check ML Kit's disclosure** | No | Google's ML Kit may send API usage and performance metrics. See [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) and copy its recommended answers. |
 | Personal info (name, email, phone, address) | **No** | No | "My person" stays on the device and is never sent. |
 | Location, contacts, calendar, files, audio, health, financial info | **No** | No | |
-| Device or other IDs | **No** | No | The daily rotating token is random, in memory only and not tied to the device. |
+| Device or other IDs | ⚖️ **Yes, if Your Pack is used** | No | Firebase Cloud Messaging registers the device for push (a Firebase installation ID and push token) only after the user pairs. Purpose: **App functionality**. Optional: **yes**. The daily rotating token for links is random, in memory only and not tied to the device. |
+| App activity → other actions | ⚖️ **Yes, if Your Pack is used** | No | A Pack alert (verdict, red-flag IDs, app name) is end-to-end encrypted on the device; the server and Firebase only relay ciphertext. Arguably not "collected", since nobody but the paired phone can read it. Purpose: **App functionality**. Optional: **yes**. |
 
 ## Security practices
 

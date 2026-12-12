@@ -48,6 +48,8 @@ data class Alert(
     val sender: String?,
     val verdict: Verdict,
     val flagTitles: List<String>,
+    /** Red-flag IDs, for Pack alerts. */
+    val flagIds: List<String> = emptyList(),
     val silent: Boolean,
     /** Kept only inside the alert's tap action, so tapping it can show the full check. */
     val text: String,
@@ -90,6 +92,7 @@ class Watcher(
             sender = p.sender?.trim()?.take(60)?.ifEmpty { null },
             verdict = a.verdict,
             flagTitles = a.hits.take(2).map { it.flag.title },
+            flagIds = a.hits.map { it.flag.id },
             silent = prefs.quietNight && (hour >= 22 || hour < 7),
             text = text,
         )

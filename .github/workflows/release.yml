@@ -37,6 +37,10 @@ jobs:
           SCOUT_KEYSTORE_PASSWORD: ${{ secrets.SCOUT_KEYSTORE_PASSWORD }}
           SCOUT_KEY_ALIAS: ${{ secrets.SCOUT_KEY_ALIAS }}
           SCOUT_KEY_PASSWORD: ${{ secrets.SCOUT_KEY_PASSWORD }}
+          FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+          FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
         run: ./gradlew check :app:assembleRelease :app:bundleRelease --stacktrace
       - name: Rename outputs
         run: |

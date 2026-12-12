@@ -4,6 +4,16 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Your Pack (family alerts)
+- Pair two phones in person with a QR code; both people agree. When Scout sees a likely scam on a
+  phone, the people looking out for its owner get a heads-up with the red flags and the app, never
+  the message. Alerts are end-to-end encrypted (HPKE through Tink) and relayed by kennel and
+  Firebase Cloud Messaging, which only see ciphertext. Either side can leave; the protected person
+  sees every alert sent about them. Push registration happens only once Your Pack is used.
+- New `pack` module with the protocol and 15 tests (forgery, replay, tampering, reused codes).
+- kennel: `POST /v1/relay`, sending as the server's own Google account (no key file), rate limited
+  per sender and per recipient.
+
 ### Link following
 - The link server (kennel) is hosted on Google Cloud Run with tight cost limits, and release and
   preview builds use it. Scout can now show where a link really goes, how old the site is and

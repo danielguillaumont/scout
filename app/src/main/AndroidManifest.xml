@@ -101,6 +101,22 @@
                 android:value="false" />
         </service>
 
+        <!-- Your Pack: sealed alerts from family phones arrive as push messages. -->
+        <service
+            android:name=".family.PackMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- No push registration (no contact with Google) until Your Pack is used. -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_analytics_collection_deactivated"
+            android:value="true" />
+
         <!-- On Watch (opt-in): reads notifications from apps the user ticks, on the phone. -->
         <service
             android:name=".watch.WatchService"
