@@ -127,6 +127,8 @@ class StoreScreenshots {
         shot("5-daily-walk")
 
         scenario?.close()
+        // The privacy page as most people see it: link following on (the default).
+        runBlocking { app.settings.setOfflineLinks(false) }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         val settings = ctx.getString(R.string.home_settings)
         compose.waitUntil(TIMEOUT) { compose.onAllNodesWithContentDescription(settings).fetchSemanticsNodes().isNotEmpty() }
