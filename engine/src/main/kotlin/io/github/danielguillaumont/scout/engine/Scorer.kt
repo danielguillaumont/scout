@@ -54,10 +54,10 @@ class HeuristicScorer : Scorer {
 }
 
 /**
- * True when every link in the message goes straight to the real website of a company the message
- * names: "Canada Post: ... https://www.canadapost-postescanada.ca/track". A scammer can't put their
- * page there, so the link isn't extra evidence. Sites on a brand's domain where anyone can publish a
- * page or a payment request don't count.
+ * True when every link in the message goes to the real website of a company the message names:
+ * "Canada Post: ... https://www.canadapost-postescanada.ca/track", "Apple ID: ... appleid.apple.com".
+ * A scammer can't put their page there, so the link isn't extra evidence. Domains where anyone can
+ * publish a page or a payment request (paypal.me, amazonaws.com, social sites) don't count.
  */
 internal object OfficialLinks {
     private val openToAnyone = setOf(
@@ -68,8 +68,7 @@ internal object OfficialLinks {
 
     fun only(ctx: RuleContext): Boolean = ctx.links.isNotEmpty() && ctx.links.all { link ->
         val domain = link.registrableDomain
-        val plainHost = link.host == domain || link.host == "www.$domain"
-        link.flagIds.isEmpty() && plainHost && domain !in openToAnyone &&
+        link.flagIds.isEmpty() && domain !in openToAnyone &&
             Brands.all.any { brand -> domain in brand.domains && names(brand).any { n -> ctx.has(n) } }
     }
 

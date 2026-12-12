@@ -4,6 +4,17 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Rule pack version 2: account checks by link
+- **RS02, Account check by link:** "verify your account", "restore access", "unusual activity", "if
+  this wasn't you" with a link to tap. It's a rare sighting in the rule pack, so the Field Guide keeps
+  its 52 red flags.
+- A sighting that needs a link ignores a link to the real website of the company the message names,
+  so a genuine Netflix or Apple notice that links to its own site isn't flagged. That counts the
+  company's own subdomains too (appleid.apple.com).
+- `engine-cli --rules rules.json`; the pipeline and EVAL.md now score with the published pack.
+- On the held-out recent scams: "Likely scam" 20.4% to 20.9%, any warning 36.9% to 38.5%, with no new
+  false alarms. 12 new tests, including 5 real notices that use the same words.
+
 ### Catches more of today's scam texts
 - New test set: 14,000 English smishing texts that people reported publicly, mostly 2019-2023
   (Agarwal et al., IMC 2025, CC BY 4.0). It stays on the developer's machine; EVAL.md has the numbers.

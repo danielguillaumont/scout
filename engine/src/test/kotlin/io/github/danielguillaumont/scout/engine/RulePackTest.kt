@@ -42,6 +42,32 @@ class RulePackTest {
     }
 
     @Test
+    fun `the published pack catches account checks by link`() {
+        RulePacks.install(repoPack())
+        val scam = engine.analyze("We detected unusual activity on your account. Verify your identity here: https://acct-check.com/v")
+        assertTrue(scam.hasFlag("RS02"), "flags ${scam.flagIds}")
+        assertEquals(Verdict.BE_CAREFUL, scam.verdict)
+        val locked = engine.analyze("Your account has been locked due to suspicious activity. Restore access here: https://secure-restore.com/login")
+        assertEquals(Verdict.LIKELY_SCAM, locked.verdict, "flags ${locked.flagIds}")
+        // No link, or only the real website of the company it names: nothing to tap that could hurt.
+        assertFalse(engine.analyze("We noticed suspicious activity, so we paused your card. Open the RBC app to review it.").hasFlag("RS02"))
+        val real = engine.analyze("Netflix: We noticed unusual activity on your account. Review it at https://www.netflix.com/account")
+        assertFalse(real.hasFlag("RS02"), "flags ${real.flagIds}")
+        assertEquals(Verdict.NO_RED_FLAGS, real.verdict)
+        val apple = engine.analyze("Your Apple ID was used to sign in on a new iPhone. If this wasn't you, change your password at https://appleid.apple.com")
+        assertEquals(Verdict.NO_RED_FLAGS, apple.verdict, "flags ${apple.flagIds}")
+    }
+
+    @Test
+    fun `a link to the named company's real site doesn't meet needs LINK`() {
+        RulePacks.install(RulePacks.parse(pack())) // RS99 needs a link
+        assertTrue(engine.analyze("Unpaid toll of \$4.15: https://pay-roads.top/x").hasFlag("RS99"))
+        assertFalse(engine.analyze("407 ETR: unpaid toll of \$4.15. Pay at https://www.407etr.com/pay").hasFlag("RS99"))
+        // A brand's domain where anyone can publish still counts as a link to somewhere else.
+        assertTrue(engine.analyze("PayPal: unpaid toll of \$4.15. Pay at https://paypal.me/tollsnow").hasFlag("RS99"))
+    }
+
+    @Test
     fun `a sighting fires only once installed`() {
         val text = "Reminder: you have an unpaid toll of \$4.15. Pay today to avoid a fee: https://pay-roads.top/x"
         assertFalse(engine.analyze(text).hasFlag("RS99"))

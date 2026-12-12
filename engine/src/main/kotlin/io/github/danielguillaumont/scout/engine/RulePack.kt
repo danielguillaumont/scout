@@ -74,7 +74,8 @@ class ActivePack private constructor(
         }
 
         private fun Need.met(ctx: RuleContext) = when (this) {
-            Need.LINK -> ctx.hasLink
+            // A link to the real website of the company the message names doesn't send you anywhere risky.
+            Need.LINK -> ctx.hasLink && !OfficialLinks.only(ctx)
             Need.PHONE -> ctx.hasPhone
             Need.CONTACT -> ctx.hasContactRoute
             Need.MONEY -> ctx.hasMoney

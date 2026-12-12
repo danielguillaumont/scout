@@ -39,6 +39,8 @@ RAW = HERE / "data" / "raw"
 OUT = HERE / "out"
 CLI = ROOT / "engine-cli" / "build" / "install" / "scout-engine" / "bin" / ("scout-engine.bat" if sys.platform == "win32" else "scout-engine")
 INSTALL_TO = ROOT / "engine" / "src" / "main" / "resources" / "scout-model.json"
+# The published rule pack: the app installs it once downloaded, so every verdict here includes it.
+RULES = ROOT / "rules" / "rules.json"
 
 SCAM_THRESHOLD = 0.80
 CAREFUL_THRESHOLD = 0.35
@@ -207,7 +209,7 @@ def split(rows: list[Row]) -> int:
 def run_cli(rows: list[Row], model: Path | None = None) -> list[dict]:
     if not CLI.exists():
         raise SystemExit("Build the CLI first: ./gradlew :engine-cli:installDist")
-    args = [str(CLI)] + (["--model", str(model)] if model else []) + ["--jsonl"]
+    args = [str(CLI), "--rules", str(RULES)] + (["--model", str(model)] if model else []) + ["--jsonl"]
     payload = "\n".join(json.dumps({"id": r.id, "text": r.text}) for r in rows) + "\n"
     out = subprocess.run(args, input=payload, capture_output=True, text=True, encoding="utf-8")
     if out.returncode != 0:
@@ -428,6 +430,9 @@ and tuned against these, so these numbers are an upper bound, not a promise.
   flags plus 5 combinations), class-balanced, L2 0.01, every weight 0 or more.
 - Bias {model['bias']:.2f}, capped at {MAX_BIAS:.1f} so a message with no red flags stays "No red flags".
 - Thresholds are the app's: Likely scam at {SCAM_THRESHOLD:.2f}, Be careful at {CAREFUL_THRESHOLD:.2f}.
+- Every verdict includes the published rule pack (`rules/rules.json`, version {json.loads(RULES.read_text(encoding="utf-8"))["version"]}), as the app does
+  once it has downloaded it. Its sightings (`RS` IDs) count toward the hand-tuned score; the
+  trained model gives them no weight.
   "Always a scam" combinations still override the score.
 - Kotlin and Python agree: largest score difference {parity:.2e} over {stats['parity_rows']} messages.
 

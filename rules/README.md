@@ -5,7 +5,16 @@ without an app update (PLAN.md F12).
 
 - **Sightings** match plain phrases on normalised text, as whole words. No regular expressions, so a
   pack can't slow the engine down. `needs` can ask for a link, a phone number, either one
-  (`CONTACT`) or an amount of money as well.
+  (`CONTACT`) or an amount of money as well. `LINK` means a link to somewhere other than the real
+  website of a company the message names: "Netflix: ... netflix.com/account" doesn't count.
+- **Measure before publishing:** `python training/pipeline.py --report` scores every dataset with
+  this file installed, and CI runs every fixture with it. A new sighting should catch more without
+  a single new false alarm.
+
+| ID | Sighting | Version |
+|---|---|---|
+| RS01 | Offer to get back lost money (fund recovery) | 1 |
+| RS02 | Account check by link ("verify your account", "unusual activity", "if this wasn't you") | 2 |
 - **Brands** add a name, the words that identify it in a web address and the domains it really owns.
   A link that uses the words but isn't on those domains is flagged as a look-alike. List every real
   domain, or real links will be flagged too.

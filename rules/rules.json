@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 1,
+  "version": 2,
   "published": "2026-12-12",
   "sightings": [
     {
@@ -17,9 +17,29 @@
         "recover lost funds", "recover your losses", "get your money back", "get back your money"
       ],
       "alsoAny": [
-        "scam", "scams", "scammed", "scammer", "scammers", "fraudster", "fraudsters",
-        "money you lost", "funds you lost", "lost funds", "lost money", "victim", "victims"
+        "scam", "scams", "scammed", "scammer", "scammers", "fraudster", "fraudsters", "money you lost",
+        "funds you lost", "lost funds", "lost money", "victim", "victims"
       ]
+    },
+    {
+      "id": "RS02",
+      "group": "PRETENDING",
+      "title": "Account check by link",
+      "why": "Real companies don't text you a link to check or unlock your account. Open their app or type their website yourself.",
+      "weight": 1.6,
+      "strength": "MEDIUM",
+      "phrases": [
+        "verify your account", "confirm your account", "unlock your account", "restore your account",
+        "reactivate your account", "re-activate your account", "secure your account",
+        "validate your account", "update your account", "verify your identity", "confirm your identity",
+        "update your billing information", "update your payment information", "restore access",
+        "restore your access", "regain access", "lift the block", "remove the restriction",
+        "suspicious activity", "unusual activity", "suspicious login", "suspicious sign-in",
+        "unusual sign-in", "unusual login", "unauthorized login", "unauthorised login",
+        "unauthorized access", "unauthorised access", "if this wasn't you", "if this was not you",
+        "if it wasn't you", "if this is not you"
+      ],
+      "needs": "LINK"
     }
   ],
   "brands": []

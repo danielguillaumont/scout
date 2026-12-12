@@ -18,6 +18,8 @@ import kotlinx.serialization.json.Json
  *   the features the app computes.
  * - `--model model.json` before either form scores with a trained model instead of the
  *   hand-tuned weights.
+ * - `--rules rules.json` before either form installs a rule pack (unsigned, from disk), as the
+ *   app does once it has downloaded and checked one.
  * - `rules-check rules.json`, `rules-sign rules.json out.json` (key in `RULES_SIGNING_KEY`) and
  *   `rules-keygen`: rule packs (F12), see rules/README.md.
  */
@@ -43,6 +45,10 @@ private data class FeatureRow(
 fun main(argv: Array<String>) {
     if (argv.firstOrNull()?.startsWith("rules-") == true) return rules(argv.toList())
     var args = argv.toList()
+    if (args.firstOrNull() == "--rules") {
+        RulePacks.install(RulePacks.parse(File(args.getOrNull(1) ?: usage()).readBytes()))
+        args = args.drop(2)
+    }
     val engine = if (args.firstOrNull() == "--model") {
         val path = args.getOrNull(1) ?: usage()
         args = args.drop(2)
@@ -68,7 +74,7 @@ fun main(argv: Array<String>) {
 }
 
 private fun usage(): Nothing {
-    System.err.println("usage: scout-engine [--model model.json] \"message text\"  |  scout-engine [--model model.json] --jsonl < input.jsonl  |  scout-engine rules-check|rules-sign|rules-keygen ...")
+    System.err.println("usage: scout-engine [--rules rules.json] [--model model.json] \"message text\"  |  scout-engine [--rules rules.json] [--model model.json] --jsonl < input.jsonl  |  scout-engine rules-check|rules-sign|rules-keygen ...")
     kotlin.system.exitProcess(2)
 }
 
