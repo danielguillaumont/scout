@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -19,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +28,9 @@ import org.junit.runner.RunWith
 /**
  * Taps through the real app the way the phone checklist in docs/TESTING.md does. Each test starts
  * from a fresh install: the test orchestrator clears the app's data between tests.
+ *
+ * Every tap also runs Android's Accessibility Test Framework over the whole screen (tap target
+ * size, labels for screen readers, text contrast), so an accessibility problem fails the test.
  */
 @RunWith(AndroidJUnit4::class)
 class AppFlowsTest {
@@ -35,6 +40,11 @@ class AppFlowsTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val ctx: Context get() = instrumentation.targetContext
     private var scenario: ActivityScenario<MainActivity>? = null
+
+    @Before
+    fun accessibilityChecks() {
+        compose.enableAccessibilityChecks()
+    }
 
     @After
     fun close() {
