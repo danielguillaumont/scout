@@ -4,6 +4,12 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### A threat plus a link
+- "Your account will be suspended. Verify here: <link>" now gets "Be careful" even when the text
+  doesn't say who it's from. A link to the named company's real website doesn't count.
+- Held-out recent scams with any warning: 38.5% to 39.4%, with no new false alarms.
+- EVAL.md now counts the missed recent scams whose link was cut off in the report.
+
 ### Rule pack version 2: account checks by link
 - **RS02, Account check by link:** "verify your account", "restore access", "unusual activity", "if
   this wasn't you" with a link to tap. It's a rare sighting in the rule pack, so the Field Guide keeps

@@ -370,9 +370,14 @@ def write_eval(rows, model, stats, parity) -> Path:
         f"{Metrics.pct(sum(r.base_verdict != 'NO_RED_FLAGS' for r in rs), len(rs))} |"
         for k, rs in sorted(kinds.items(), key=lambda kv: -len(kv[1]))
     )
+    recent_missed = [r for r in test if r.kind and r.base_verdict == "NO_RED_FLAGS"]
+    lost_link = [r for r in recent_missed if "://" not in r.text and re.search(r"\b(click|tap|link|visit)\b", r.text, re.I)]
     kind_section = (
         "## Recent scams by type (held-out, hand-tuned scorer)\n\nThe dataset's own scam types. Recall only: every message here was reported as a scam.\n\n"
         "| Type | Messages | Likely scam | Likely scam or Be careful |\n|---|---|---|---|\n" + kind_lines + "\n\n"
+        f"Of the {len(recent_missed)} recent scams with no red flags found, {len(lost_link)} ask you to click or visit a link "
+        "that isn't in the report (cut off when it was reported or published). On a real phone the link would be there, "
+        "and Scout's link checks would see it.\n\n"
         if kinds else ""
     )
     missed = [r for r in test if r.label == 1 and r.model_verdict == "NO_RED_FLAGS"][:8]
