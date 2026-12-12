@@ -8,7 +8,8 @@ Turns labelled messages into a trained scorer (`scout-model.json`) and an honest
 python training/fetch.py               # lists the public datasets (downloads nothing)
 python training/fetch.py --yes         # downloads them into training/data/raw/ (git-ignored)
 python training/pipeline.py            # trains and evaluates into training/out/
-python training/pipeline.py --install  # after review: model into the app, EVAL.md to the repo root
+python training/pipeline.py --report   # also copies EVAL.md to the repo root
+python training/pipeline.py --install  # model into the app, only if it passes the ship check
 ```
 
 The engine needs Java 17 or newer; set `JAVA_HOME` if `java -version` says 1.8.
@@ -29,9 +30,14 @@ The engine needs Java 17 or newer; set `JAVA_HOME` if `java -version` says 1.8.
 
 ## Shipping a model
 
-`--install` copies the model to `engine/src/main/resources/scout-model.json`. Only do it when
-EVAL.md shows the trained model beating the hand-tuned weights on held-out data **without more
-false alarms**. Until then the app keeps `heuristic-v1`.
+`--install` copies the model to `engine/src/main/resources/scout-model.json`, but only if the ship
+check passes: on held-out data and on the development set, the trained model must catch at least
+as many scams as the hand-tuned weights with no more false alarms, at both "Likely scam" and "Be
+careful", and do better somewhere on held-out data. EVAL.md opens with the decision and the
+reasons. Until a model passes, the app keeps `heuristic-v1`.
+
+The bias is capped at -3.0, the hand-tuned value, so a message with no red flags still gets "No red
+flags found".
 
 Adding a dataset: add an entry to `sources.json` (with its licence) and, if it's a new format, a
 reader in `public_rows()`.

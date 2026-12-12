@@ -34,6 +34,12 @@ class HeuristicScorer : Scorer {
         // "Didn't order this? Call us": shops, couriers and tech companies point you to their app.
         // Banks are left out: real fraud alerts do give a number to call.
         if (hits.any { it.flag.id in CALL_BACK_FAKES } && ctx.hasPhone && ctx.has(Rules.callBack)) z += 3.2
+        // "You've won! To claim, call ...": nobody wins a prize they never entered.
+        if (hits.any { it.flag.id == "PR03" } && ctx.has(Rules.prizeWon) && ctx.has(Rules.claimAsk) &&
+            (ctx.hasContactRoute || ctx.has(Rules.contactVerb))
+        ) {
+            z += 2.0
+        }
         return z
     }
 
