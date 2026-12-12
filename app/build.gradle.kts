@@ -49,6 +49,8 @@ android {
         versionCode = 9
         versionName = "0.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Device tests each start from a fresh install (see AppFlowsTest).
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
 
     signingConfigs {
@@ -106,6 +108,7 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     // Daily Walk content lives in /content as versioned JSON (PLAN.md F9) and ships as assets.
@@ -168,4 +171,5 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestUtil(libs.androidx.test.orchestrator)
 }
