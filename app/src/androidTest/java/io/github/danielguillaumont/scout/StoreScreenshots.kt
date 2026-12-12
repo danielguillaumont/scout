@@ -91,7 +91,12 @@ class StoreScreenshots {
         runBlocking {
             app.settings.setOnboarded(true)
             app.settings.setPerson(MyPerson("Priya", "5551234567"))
+            // The test build has no link server; without this the link panel would say so.
+            app.settings.setOfflineLinks(true)
         }
+        // No "copied" popup over the app, and a clean status bar (9:41, full battery and signal).
+        shell("device_config put systemui clipboard_overlay_enabled false")
+        cleanStatusBar()
         instrumentation.runOnMainSync {
             ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("sms", SCAM))
         }
@@ -109,9 +114,9 @@ class StoreScreenshots {
         shot("4-call-your-person")
 
         // "How Scout knows": the real website, the look-alike and the score.
-        tap(R.string.action_how_scout_knows)
-        Thread.sleep(800)
-        shot("3-how-scout-knows")
+        // The link panel ("Really goes to") with the highlighted message just below it.
+        scrollTo("Claim your deposit")
+        shot("3-the-link")
 
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -127,6 +132,16 @@ class StoreScreenshots {
         tap(R.string.privacy_title)
         waitFor(R.string.privacy_intro)
         shot("6-private-by-design")
+    }
+
+    private fun cleanStatusBar() {
+        shell("settings put global sysui_demo_allowed 1")
+        val demo = "am broadcast -a com.android.systemui.demo -e command"
+        shell("$demo enter")
+        shell("$demo clock -e hhmm 0941")
+        shell("$demo battery -e level 100 -e plugged false")
+        shell("$demo network -e wifi show -e level 4 -e fully true -e mobile show -e level 4 -e datatype none")
+        shell("$demo notifications -e visible false")
     }
 
     private fun shot(name: String) {
