@@ -58,6 +58,7 @@ jobs:
             --cpu-throttling \
             --timeout 30 \
             --port 8080 \
+            --set-env-vars "FCM_PROJECT=${{ vars.GCP_PROJECT }}" \
             --quiet
       - name: Check it answers
         run: |
