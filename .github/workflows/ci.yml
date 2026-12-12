@@ -26,8 +26,9 @@ jobs:
       - name: Style, tests and debug build
         run: ./gradlew check --stacktrace
       # Unsigned: proves R8 shrinking keeps everything the app needs (Room, serialization, ML Kit).
-      - name: Release build
-        run: ./gradlew :app:assembleRelease --stacktrace
+      # The preview (debug-key signed here) is the same build as the phone test version.
+      - name: Release and preview builds
+        run: ./gradlew :app:assembleRelease :app:assemblePreview --stacktrace
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4

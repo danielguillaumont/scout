@@ -109,11 +109,15 @@ Run them all with `./gradlew check`.
 | [`kennel/`](kennel) | Ktor server that follows links safely ([how it stays safe](kennel/README.md)) |
 | [`content/walk/`](content/walk) | The 60 Daily Walk messages, as versioned JSON |
 | [`training/`](training) | M6 pipeline: public data, MinHash split, trained scorer, `EVAL.md` (plain Python) |
-| [`docs/`](docs) | [Build plan](docs/PLAN.md), [brand book](docs/BRAND.md), [releasing](docs/RELEASING.md), [store listing](docs/store/LISTING.md), screenshots |
+| [`docs/`](docs) | [Build plan](docs/PLAN.md), [brand book](docs/BRAND.md), [phone testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [store listing](docs/store/LISTING.md), screenshots |
 
 ## Build and run
 
-You need JDK 17+ and the Android SDK.
+**Just want to try it?** Install the latest test build, **Scout Preview**, from the
+[preview release](https://github.com/danielguillaumont/scout/releases/tag/preview) and follow the
+[10-minute phone checklist](docs/TESTING.md).
+
+To build it yourself, you need JDK 17+ and the Android SDK.
 
 ```bash
 ./gradlew check                 # style, all tests, lint
