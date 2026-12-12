@@ -100,6 +100,8 @@ class StoreScreenshots {
         instrumentation.runOnMainSync {
             ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("sms", SCAM))
         }
+        // Android shows a "copied" preview for a few seconds; let it go away before the first shot.
+        Thread.sleep(8_000)
         scenario = ActivityScenario.launch(MainActivity::class.java)
 
         waitFor(R.string.action_paste_and_check)
