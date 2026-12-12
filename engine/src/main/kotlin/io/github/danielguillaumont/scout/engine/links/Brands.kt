@@ -15,7 +15,8 @@ data class Brand(
 object Brands {
     private fun b(name: String, keywords: List<String>, vararg domains: String) = Brand(name, keywords, domains.toSet())
 
-    val all: List<Brand> = listOf(
+    /** The brands built into this version of the engine. */
+    val builtIn: List<Brand> = listOf(
         // Banks and payments
         b("RBC", listOf("rbc", "royalbank", "rbcroyalbank"), "rbc.com", "rbcroyalbank.com"),
         b("TD", listOf("tdbank", "tdcanadatrust", "easyweb"), "td.com", "tdbank.com", "tdcanadatrust.com"),
@@ -240,8 +241,23 @@ object Brands {
         "hulu", "etsy", "kraken", "fido", "bell", "koodo", "wise", "telegram", "discord", "medicare",
     )
 
+    private class Known(val all: List<Brand>) {
+        val owned: Set<String> = all.flatMap { it.domains }.toSet()
+    }
+
+    @Volatile
+    private var known = Known(builtIn)
+
+    /** Built-in brands plus any from the installed rule pack. */
+    val all: List<Brand> get() = known.all
+
     /** Every registrable domain owned by a known brand. */
-    val ownedDomains: Set<String> = all.flatMap { it.domains }.toSet()
+    val ownedDomains: Set<String> get() = known.owned
+
+    /** Rule packs add brands here; see [io.github.danielguillaumont.scout.engine.RulePacks]. */
+    internal fun setExtra(extra: List<Brand>) {
+        known = Known(builtIn + extra)
+    }
 
     fun ownerOf(registrableDomain: String): Brand? = all.firstOrNull { registrableDomain in it.domains }
 }

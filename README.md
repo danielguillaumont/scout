@@ -79,7 +79,7 @@ flowchart LR
 
 | Check | Result |
 |---|---|
-| Engine tests (rules, normaliser, links, scoring, 150+ real-world fixtures) | 185 passing |
+| Engine tests (rules, normaliser, links, scoring, rule packs, 150+ real-world fixtures, also run with the published rule pack) | 314 passing |
 | False alarms on the [Tranco](https://tranco-list.eu/) top 1,000 websites | **0** |
 | Daily Walk messages where the game and the checker disagree | 0 of 60 (2 need the server and are named in the test) |
 | `kennel` attack tests: cloud metadata, private ranges, IPv6 tricks, DNS rebinding, `file://`, redirect loops, huge and slow pages | 29 passing |

@@ -18,3 +18,4 @@ __pycache__/
 /screenshots-tmp/
 /keystore.properties
 /training/out/
+/kennel/src/main/resources/rules.signed.json

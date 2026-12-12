@@ -45,6 +45,39 @@ class KennelClient(private val baseUrl: String) {
         }.getOrNull()
     }
 
+    /** [ok] is false when the server couldn't be reached; [bytes] is null when it has no pack. */
+    class RulesResponse(val ok: Boolean, val bytes: ByteArray?)
+
+    /** The signed rule pack (F12). The same file for everyone, so no token is sent. */
+    suspend fun rules(): RulesResponse = withContext(Dispatchers.IO) {
+        if (!enabled) return@withContext RulesResponse(false, null)
+        runCatching {
+            val conn = URL("$baseUrl/v1/rules").openConnection() as HttpURLConnection
+            try {
+                conn.connectTimeout = 5_000
+                conn.readTimeout = 15_000
+                when (conn.responseCode) {
+                    200 -> RulesResponse(true, conn.inputStream.use { readAtMost(it, MAX_RULES_BYTES) })
+                    404 -> RulesResponse(true, null)
+                    else -> RulesResponse(false, null)
+                }
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrElse { RulesResponse(false, null) }
+    }
+
+    private fun readAtMost(input: java.io.InputStream, max: Int): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) return out.toByteArray()
+            out.write(buf, 0, n)
+            if (out.size() > max) return null
+        }
+    }
+
     @Serializable
     private data class RelayBody(val to: String, val box: String)
 
@@ -88,3 +121,5 @@ class KennelClient(private val baseUrl: String) {
 
     private fun day() = System.currentTimeMillis() / 86_400_000L
 }
+
+private const val MAX_RULES_BYTES = 256 * 1024

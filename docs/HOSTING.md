@@ -33,6 +33,9 @@ seconds longer while the server starts. The app shows the on-phone answer first,
   read, logs only "sent" or "failed", and limits each phone to 6 alerts a minute so nobody can be
   flooded.
 - The server keeps no URLs: logs have a salted hash, and the salt is random each time it starts.
+- Rule packs (`GET /v1/rules`) are signed during the deploy with the `RULES_SIGNING_KEY` secret
+  (Ed25519). The server only hands the file out; a server that was taken over couldn't sign a new
+  one, and apps refuse anything unsigned or older. See [rules/README.md](../rules/README.md).
 
 ## One-time setup (already done for scout-26fec)
 

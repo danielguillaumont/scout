@@ -346,6 +346,7 @@ fun ScoutNav(vm: ScoutViewModel, onboarded: Boolean, incoming: MutableStateFlow<
             PrivacyScreen(
                 settings = s,
                 linkServer = BuildConfig.KENNEL_URL.isNotBlank(),
+                ruleUpdates = (context.applicationContext as ScoutApp).rules.enabled,
                 onBack = { nav.popBackStack() },
                 onOfflineLinks = { vm.setOfflineLinks(it) },
             )

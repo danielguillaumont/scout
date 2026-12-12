@@ -18,7 +18,10 @@ kotlin {
 
 dependencies {
     implementation(libs.kotlinx.serialization.json)
+    // Rule pack signatures. The app and the CLI bring their own Tink; kennel doesn't need it.
+    compileOnly(libs.tink)
 
+    testImplementation(libs.tink)
     testImplementation(kotlin("test"))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

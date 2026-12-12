@@ -33,6 +33,20 @@ class FalseAlarmTest {
     }
 
     @Test
+    fun `no false alarms with the published rule pack either`() {
+        RulePacks.install(RulePackTest.repoPack())
+        try {
+            val bad = domains.mapNotNull { d ->
+                val a = engine.analyze("https://$d/")
+                if (a.verdict == Verdict.NO_RED_FLAGS) null else "$d ${a.verdict} ${a.flagIds}"
+            }
+            assertTrue(bad.isEmpty(), "${bad.size} false alarms:\n" + bad.joinToString("\n"))
+        } finally {
+            RulePacks.install(null)
+        }
+    }
+
+    @Test
     fun `a bare link to a popular site gets no red flags verdict`() {
         val bad = domains.mapNotNull { d ->
             val a = engine.analyze("https://$d/")

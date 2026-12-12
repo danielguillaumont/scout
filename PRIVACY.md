@@ -70,6 +70,13 @@ code, the other scans it, and **both people agree** on their own phones.
 - Pack names, keys and alerts are stored on the phone, encrypted with a key kept in the Android
   Keystore, and are not backed up.
 
+### New scam rules
+
+About once a week, Scout downloads a file of new scam rules from its server. It is the same file for
+everyone, and the request contains nothing about you, your phone or your messages. Like any web
+request, it comes from your phone's internet address. Scout checks the file's signature and uses it
+only if it really comes from the Scout project.
+
 ### Google's ML Kit
 
 Scout reads screenshots and QR codes with Google's ML Kit, which runs on your phone. Google says ML
