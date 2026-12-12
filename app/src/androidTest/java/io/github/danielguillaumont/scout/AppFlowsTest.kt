@@ -43,7 +43,7 @@ class AppFlowsTest {
 
     @Before
     fun accessibilityChecks() {
-        compose.enableAccessibilityChecks()
+        compose.enableAccessibilityChecks(A11y.validator())
     }
 
     @After
