@@ -31,6 +31,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
@@ -104,11 +105,13 @@ class StoreScreenshots {
         Thread.sleep(1_500) // let Scout finish growling
         shot("2-verdict")
 
-        scrollTo(ctx.getString(R.string.verdict_red_flags))
-        shot("3-what-scout-found")
-
         scrollTo(ctx.getString(R.string.action_call_name, "Priya"))
         shot("4-call-your-person")
+
+        // "How Scout knows": the real website, the look-alike and the score.
+        tap(R.string.action_how_scout_knows)
+        Thread.sleep(800)
+        shot("3-how-scout-knows")
 
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -187,9 +190,12 @@ class FeatureGraphicShot {
                     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Center) {
                         Text(
                             "Check before you tap.",
-                            fontSize = with(d) { 44.toSp() },
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground,
+                            style = TextStyle(
+                                fontSize = with(d) { 48.toSp() },
+                                lineHeight = with(d) { 56.toSp() },
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            ),
                         )
                         Box(Modifier.padding(top = with(d) { 20.toDp() })) {
                             Column(
@@ -201,18 +207,27 @@ class FeatureGraphicShot {
                             ) {
                                 Text(
                                     "CRA FINAL NOTICE: claim your \$384.20 refund before it expires: cra-refund-claim.com",
-                                    fontSize = with(d) { 24.toSp() },
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = TextStyle(
+                                        fontSize = with(d) { 26.toSp() },
+                                        lineHeight = with(d) { 36.toSp() },
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    ),
                                 )
-                                Text(
-                                    "Likely scam",
-                                    fontSize = with(d) { 26.toSp() },
-                                    fontWeight = FontWeight.Bold,
-                                    color = c.scamText,
-                                    modifier = Modifier
+                                Box(
+                                    Modifier
                                         .background(c.scamTint, RoundedCornerShape(with(d) { 14.toDp() }))
                                         .padding(horizontal = 16.dp, vertical = 6.dp),
-                                )
+                                ) {
+                                    Text(
+                                        "Likely scam",
+                                        style = TextStyle(
+                                            fontSize = with(d) { 28.toSp() },
+                                            lineHeight = with(d) { 36.toSp() },
+                                            fontWeight = FontWeight.Bold,
+                                            color = c.scamText,
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }
