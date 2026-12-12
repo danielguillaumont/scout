@@ -4,6 +4,13 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Phone numbers and two-letter names
+- UK-style numbers with a leading 0 (07700 900123, 0800 123 4567, 09050000327) count as phone
+  numbers, so "to claim, call ..." and "call this number" checks see them.
+- A two-letter company name like "TD" counts when the link is on that company's own site: a real
+  TD notice linking to td.com no longer gets "Be careful".
+- No new false alarms; two more 2011 prize scams get "Be careful". New `ExtractorsTest`.
+
 ### Daily Walk: today's scam texts
 - 10 new practice messages (70 in all), based on what the recent smishing data shows is common: a
   blocked debit card, an "incomplete address" parcel, an account check that doesn't say which
