@@ -37,6 +37,12 @@ class Kennel(
     val cache: TtlCache<String, ServerReport> = TtlCache(maxEntries = 50_000, ttl = java.time.Duration.ofHours(24)),
     val hasher: UrlHasher = UrlHasher(System.getenv("KENNEL_LOG_SALT")),
     maxConcurrent: Int = 16,
+    /** Null when family alerts aren't set up on this server (FCM_PROJECT unset). */
+    val pusher: Pusher? = System.getenv("FCM_PROJECT")?.takeIf { it.isNotBlank() }?.let { FcmPusher(it) },
+    /** Per sender: a phone sends one box per guardian per alert. */
+    val relayLimiter: RateLimiter = RateLimiter(perMinute = 10, burst = 10),
+    /** Per recipient, so nobody's phone can be flooded. */
+    val inboxLimiter: RateLimiter = RateLimiter(perMinute = 6, burst = 6),
 ) {
     val slots = Semaphore(maxConcurrent)
 }
@@ -95,6 +101,45 @@ fun Application.kennel(k: Kennel = Kennel()) {
                 },
             )
             call.respond(report.copy(url = url))
+        }
+
+        post("/v1/relay") {
+            val pusher = k.pusher
+            if (pusher == null) {
+                call.respond(HttpStatusCode.ServiceUnavailable, Problem("Family alerts aren't set up on this server."))
+                return@post
+            }
+            val caller = call.request.headers["X-Scout-Token"]?.take(64) ?: call.request.origin.remoteAddress
+            if (!k.relayLimiter.allow(caller)) {
+                call.respond(HttpStatusCode.TooManyRequests, Problem("Slow down a little."))
+                return@post
+            }
+            val declared = call.request.headers["Content-Length"]?.toLongOrNull()
+            if (declared != null && declared > MAX_BODY + 1024) {
+                call.respond(HttpStatusCode.PayloadTooLarge, Problem("Too big."))
+                return@post
+            }
+            val bytes = call.receiveChannel().readRemaining(MAX_BODY + 1025L).readByteArray()
+            val req = runCatching { json.decodeFromString<RelayRequest>(bytes.decodeToString()) }.getOrNull()
+            if (bytes.size > MAX_BODY + 1024 || req == null || !RelayRules.valid(req)) {
+                call.respond(HttpStatusCode.BadRequest, Problem("Send {\"to\": \"...\", \"box\": \"...\"}."))
+                return@post
+            }
+            if (!k.inboxLimiter.allow("to:" + k.hasher.hash(req.to))) {
+                call.respond(HttpStatusCode.TooManyRequests, Problem("Slow down a little."))
+                return@post
+            }
+            val result =
+                k.slots.withPermit {
+                    withContext(Dispatchers.IO) { runCatching { pusher.push(req.to, req.box) }.getOrDefault(PushResult.FAILED) }
+                }
+            // Never the token or the box: only the outcome.
+            log.info("relay outcome={}", result.name.lowercase())
+            when (result) {
+                PushResult.SENT -> call.respond(HttpStatusCode.Accepted, mapOf("sent" to true))
+                PushResult.GONE -> call.respond(HttpStatusCode.Gone, Problem("That phone isn't reachable any more."))
+                PushResult.FAILED -> call.respond(HttpStatusCode.BadGateway, Problem("Couldn't send it. Try again later."))
+            }
         }
     }
 }

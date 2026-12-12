@@ -24,6 +24,7 @@ rootProject.name = "scout"
 
 include(":engine")
 include(":engine-cli")
+include(":pack")
 // The kennel Docker build has no Android SDK, so it leaves the app out.
 if (System.getenv("KENNEL_ONLY") == null) include(":app")
 include(":kennel")

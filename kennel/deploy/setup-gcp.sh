@@ -16,7 +16,7 @@ NUM="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
 
 echo "== Turning on the APIs"
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
-  iamcredentials.googleapis.com sts.googleapis.com
+  iamcredentials.googleapis.com sts.googleapis.com fcm.googleapis.com
 
 echo "== Image registry (keeps only the 2 newest images, to stay in the free storage)"
 gcloud artifacts repositories describe kennel --location="$REGION" >/dev/null 2>&1 ||
@@ -45,6 +45,10 @@ for role in roles/run.admin roles/artifactregistry.writer; do
 done
 gcloud iam service-accounts add-iam-policy-binding "$RUNTIME" --member="serviceAccount:$DEPLOYER" \
   --role=roles/iam.serviceAccountUser >/dev/null
+# The server itself may only send push messages (Pack alerts). No key file: Cloud Run hands it a
+# short-lived token. FCM has no narrower role than this one.
+gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$RUNTIME" \
+  --role=roles/firebasecloudmessaging.admin --condition=None >/dev/null
 
 echo "== Let GitHub Actions on $REPO (main branch only) act as the deployer"
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 ||

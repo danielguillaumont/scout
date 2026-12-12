@@ -27,7 +27,11 @@ seconds longer while the server starts. The app shows the on-phone answer first,
 - No keys: GitHub Actions signs in with **Workload Identity Federation**, which accepts only this
   repository's `main` branch. There is no service-account key to leak.
 - The deployer account can deploy Cloud Run and push images, nothing else.
-- The server runs as `kennel-runtime`, an account with no permissions at all.
+- The server runs as `kennel-runtime`, whose only permission is sending push messages (Firebase
+  Cloud Messaging) for Pack alerts. It gets a short-lived token from Cloud Run, never a key file.
+- Pack alerts (`POST /v1/relay`) are sealed on the phone; the server passes on ciphertext it can't
+  read, logs only "sent" or "failed", and limits each phone to 6 alerts a minute so nobody can be
+  flooded.
 - The server keeps no URLs: logs have a salted hash, and the salt is random each time it starts.
 
 ## One-time setup (already done for scout-26fec)
