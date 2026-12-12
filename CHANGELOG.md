@@ -4,6 +4,14 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Real company links cap the verdict at "Be careful"
+- When every link goes to the real website of the company the text names, and there's no number to
+  call, nothing to reply to and no risky way to pay, Scout says "Be careful", not "Likely scam", and
+  explains why on the verdict screen. A genuine "Bell: account suspended, pay at bell.ca" text was
+  "Likely scam" before.
+- A real website plus a phone number is still "Likely scam": the number is the trap.
+- No change on any test set; `engine-cli --jsonl` reports `capped`.
+
 ### A threat plus a link
 - "Your account will be suspended. Verify here: <link>" now gets "Be careful" even when the text
   doesn't say who it's from. A link to the named company's real website doesn't count.

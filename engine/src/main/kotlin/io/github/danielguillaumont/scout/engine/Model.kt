@@ -67,6 +67,8 @@ data class Analysis(
     val links: List<LinkReport>,
     /** Why the verdict was forced, if a hard override fired. */
     val overrideReason: String? = null,
+    /** Why a "Likely scam" score is shown as "Be careful": every link goes to the real company. */
+    val capReason: String? = null,
     val engineVersion: String,
 ) {
     val flagIds: List<String> get() = hits.map { it.flag.id }

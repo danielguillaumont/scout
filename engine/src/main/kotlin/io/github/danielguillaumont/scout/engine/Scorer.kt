@@ -69,10 +69,19 @@ internal object OfficialLinks {
         "x.com", "twitter.com", "linkedin.com", "tiktok.com", "kijiji.ca", "craigslist.org", "etsy.com",
     )
 
-    fun only(ctx: RuleContext): Boolean = ctx.links.isNotEmpty() && ctx.links.all { link ->
-        val domain = link.registrableDomain
-        link.flagIds.isEmpty() && domain !in openToAnyone &&
-            Brands.all.any { brand -> domain in brand.domains && names(brand).any { n -> ctx.has(n) } }
+    fun only(ctx: RuleContext): Boolean = brandOf(ctx) != null
+
+    /** The company the links belong to, when every link is official; otherwise null. */
+    fun brandOf(ctx: RuleContext): String? {
+        if (ctx.links.isEmpty()) return null
+        var named: String? = null
+        for (link in ctx.links) {
+            val domain = link.registrableDomain
+            if (link.flagIds.isNotEmpty() || domain in openToAnyone) return null
+            val brand = Brands.all.firstOrNull { b -> domain in b.domains && names(b).any { n -> ctx.has(n) } } ?: return null
+            named = named ?: brand.name
+        }
+        return named
     }
 
     private fun names(brand: Brand): List<Regex> =
@@ -83,6 +92,24 @@ internal object OfficialLinks {
 object Verdicts {
     const val SCAM_THRESHOLD = 0.80
     const val CAREFUL_THRESHOLD = 0.35
+
+    /** The score shown when [cap] turns "Likely scam" into "Be careful": just under the line. */
+    const val CAPPED_SCORE = 0.79
+
+    private val replyAsk = Regex("""\b(reply|text back|respond)\b""")
+
+    /**
+     * A message whose every link goes to the real website of the company it names, with no number
+     * to call, nothing to reply to and no risky way to pay, can't lead you to a scammer. "Your Bell
+     * account is suspended, pay at bell.ca" is worth checking, not a likely scam. Returns the reason
+     * to show, or null when the score should stand.
+     */
+    internal fun cap(hits: List<FlagHit>, ctx: RuleContext): String? {
+        if (ctx.hasPhone || ctx.has(replyAsk)) return null
+        if (hits.any { it.flag.group == PAYMENT && it.flag.id != "PY11" }) return null
+        val brand = OfficialLinks.brandOf(ctx) ?: return null
+        return "The link goes to $brand's real website, so this isn't a likely scam. Still, check in the $brand app or on the website you normally use."
+    }
 
     fun sigmoid(z: Double): Double = 1.0 / (1.0 + exp(-z))
 

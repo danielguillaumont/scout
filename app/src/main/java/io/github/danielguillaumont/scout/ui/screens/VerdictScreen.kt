@@ -201,7 +201,7 @@ private fun VerdictView(
             VerdictCard(a.verdict, a.hits.size, Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
         }
 
-        a.overrideReason?.let {
+        (a.overrideReason ?: a.capReason)?.let {
             Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
         }
 
