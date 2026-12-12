@@ -466,7 +466,7 @@ and tuned against these, so these numbers are an upper bound, not a promise.
 - The 2011 SMS data is from around 2011 and mostly UK. Most of its "spam" is marketing: ringtone
   clubs, chat lines, "text WIN to 80086" contests. Scout isn't built to flag those, and shouldn't call
   them scams, so recall on it understates recall on today's scams. Its scams don't look like CRA, toll
-  or "Hi Mum" texts, and its UK phone numbers aren't recognised as phone numbers.
+  or "Hi Mum" texts.
 - What it is good for: its 4,500 real, everyday messages are a strong check on false alarms.
 - Scout only scores the red flags it can name. A scam that uses none of the 52 gets the bias alone:
   that's deliberate (every verdict can be explained), and it's the main limit on recall.

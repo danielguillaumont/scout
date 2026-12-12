@@ -67,7 +67,9 @@ object Extractors {
 
     private val phoneRegex =
         Regex(
-            """(?<!\d)(?:\+?1[\s.\-]?)?(?:\(\d{3}\)|\d{3})[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\d)|(?<!\d)\+\d{1,3}[\s.\-]?\d{2,4}(?:[\s.\-]?\d{2,4}){2,4}(?!\d)"""
+            """(?<!\d)(?:\+?1[\s.\-]?)?(?:\(\d{3}\)|\d{3})[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\d)|(?<!\d)\+\d{1,3}[\s.\-]?\d{2,4}(?:[\s.\-]?\d{2,4}){2,4}(?!\d)""" +
+                // UK-style 11 digits with a leading 0: 07700 900123, 0800 123 4567, 09061701461.
+                """|(?<!\d)0\d{4}[\s.\-]?\d{6}(?!\d)|(?<!\d)0\d{3}[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\d)"""
         )
 
     fun phones(input: String): List<Span> = phoneRegex.findAll(input).map { Span(it.range.first, it.range.last + 1) }.toList()

@@ -85,7 +85,8 @@ internal object OfficialLinks {
     }
 
     private fun names(brand: Brand): List<Regex> =
-        (brand.keywords + brand.name.lowercase()).filter { it.length >= 3 }
+        // Two letters is enough here ("TD"): the link must also be on that brand's own domain.
+        (brand.keywords + brand.name.lowercase()).filter { it.length >= 2 }
             .map { Regex("""\b${Regex.escape(it)}\b""") }
 }
 
