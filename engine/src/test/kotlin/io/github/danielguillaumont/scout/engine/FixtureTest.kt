@@ -300,6 +300,11 @@ class FixtureTest {
         Case("Your PayPal account has been limited. Log in at paypal.com to see what's needed.", NO_RED_FLAGS),
         Case("Hey my card got blocked at the store lol, can you spot me for lunch?", NO_RED_FLAGS),
         Case("I redeemed my points for cash at Shoppers, got \$20 off!", NO_RED_FLAGS),
+        Case("Your Apple ID was used to sign in on a new iPhone. If this wasn't you, change your password at https://appleid.apple.com", NO_RED_FLAGS),
+        Case("Netflix: We noticed unusual activity on your account. Review it at https://www.netflix.com/account", NO_RED_FLAGS),
+        Case("We noticed suspicious activity, so we paused your card. Open the RBC app to review it.", NO_RED_FLAGS),
+        Case("Hi! Can you confirm your details for the party? RSVP here: https://www.evite.com/event/abc", NO_RED_FLAGS),
+        Case("Please update your information before the school trip: https://forms.office.com/r/abc123", NO_RED_FLAGS),
     )
 
     private fun run(cases: List<Case>, label: String) = cases.mapIndexed { i, c ->
