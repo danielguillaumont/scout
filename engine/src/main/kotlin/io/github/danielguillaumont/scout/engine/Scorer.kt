@@ -4,6 +4,8 @@ import io.github.danielguillaumont.scout.engine.Group.PAYMENT
 import io.github.danielguillaumont.scout.engine.Group.PHONY_LINKS
 import io.github.danielguillaumont.scout.engine.Group.PRESSURE
 import io.github.danielguillaumont.scout.engine.Group.PRETENDING
+import io.github.danielguillaumont.scout.engine.links.Brand
+import io.github.danielguillaumont.scout.engine.links.Brands
 import kotlin.math.exp
 
 /** Turns red flags into a score. Swappable so a trained model can replace the hand weights. */
@@ -24,9 +26,11 @@ class HeuristicScorer : Scorer {
     override fun logit(hits: List<FlagHit>, ctx: RuleContext): Double {
         val groups = hits.map { it.flag.group }.toSet()
         var z = BIAS + hits.sumOf { it.flag.weight }
+        // A link to the real website of the company the message names adds no suspicion of its own.
+        val suspectLink = ctx.hasLink && !OfficialLinks.only(ctx)
         if (PRETENDING in groups && PAYMENT in groups) z += 1.5
-        if (PRESSURE in groups && (PAYMENT in groups || ctx.hasLink)) z += 0.8
-        if (PRETENDING in groups && (ctx.hasLink || PHONY_LINKS in groups)) z += 0.8
+        if (PRESSURE in groups && (PAYMENT in groups || suspectLink)) z += 0.8
+        if (PRETENDING in groups && (suspectLink || PHONY_LINKS in groups)) z += 0.8
         if (PRETENDING in groups && PRESSURE in groups) z += 1.0
         if (groups.size >= 3) z += 0.7
         // Paying a "new account" is worth checking by phone first, even with nothing else wrong.
@@ -47,6 +51,31 @@ class HeuristicScorer : Scorer {
         const val BIAS = -3.0
         private val CALL_BACK_FAKES = setOf("PT03", "PT04", "PT09", "PT10")
     }
+}
+
+/**
+ * True when every link in the message goes straight to the real website of a company the message
+ * names: "Canada Post: ... https://www.canadapost-postescanada.ca/track". A scammer can't put their
+ * page there, so the link isn't extra evidence. Sites on a brand's domain where anyone can publish a
+ * page or a payment request don't count.
+ */
+internal object OfficialLinks {
+    private val openToAnyone = setOf(
+        "paypal.me", "cash.app", "squareup.com", "block.xyz", "amazonaws.com", "dropbox.com", "docusign.net",
+        "t.me", "telegram.me", "discord.gg", "facebook.com", "fb.com", "instagram.com", "whatsapp.com",
+        "x.com", "twitter.com", "linkedin.com", "tiktok.com", "kijiji.ca", "craigslist.org", "etsy.com",
+    )
+
+    fun only(ctx: RuleContext): Boolean = ctx.links.isNotEmpty() && ctx.links.all { link ->
+        val domain = link.registrableDomain
+        val plainHost = link.host == domain || link.host == "www.$domain"
+        link.flagIds.isEmpty() && plainHost && domain !in openToAnyone &&
+            Brands.all.any { brand -> domain in brand.domains && names(brand).any { n -> ctx.has(n) } }
+    }
+
+    private fun names(brand: Brand): List<Regex> =
+        (brand.keywords + brand.name.lowercase()).filter { it.length >= 3 }
+            .map { Regex("""\b${Regex.escape(it)}\b""") }
 }
 
 object Verdicts {

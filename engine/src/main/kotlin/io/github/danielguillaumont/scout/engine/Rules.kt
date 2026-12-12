@@ -88,14 +88,24 @@ object Rules {
             """\b(urgent(ly)?|immediately|act now|(pay|respond|call|reply) now|(today|tonight) (or|to avoid)|right away|asap|final (notice|warning|reminder|attempt)|(2nd|second|3rd|third) attempt|last (chance|warning|notice|attempt)|expires? (today|tonight|soon)|today only|time[- ]sensitive|respond now|without delay|as soon as possible)\b"""
         ),
     )
-    private val pr02 = whenAlso(
-        rx(
-            """\b(arrest(ed)?|warrant|lawsuit|legal action|prosecut\w*|jail|prison|deport\w*|suspended|will be (locked|closed|suspended|terminated|disabled|deactivated|cancel+ed)|permanently (closed|locked|deleted)|(will be|being) (disconnected|shut off|cut off)|frozen|seiz(e|ed|ure)|penalt(y|ies)|criminal|charges (will|have))\b"""
-        ),
-    ) { true }
+    private val threats = rx(
+        """\b(arrest(ed)?|warrant|lawsuit|legal action|prosecut\w*|jail|prison|deport\w*|suspended|will be (locked|closed|suspended|terminated|disabled|deactivated|cancel+ed|block(ed)?|restricted)|permanently (closed|locked|deleted)|(will be|being) (disconnected|shut off|cut( off)?)|frozen|seiz(e|ed|ure)|penalt(y|ies)|criminal|charges (will|have))\b"""
+    )
+
+    /**
+     * "Your account has been blocked", "we've locked your card". Banks do send this, but they tell you
+     * to call the number on your card or open their app. With a link to tap, it's the locked-account scare.
+     */
+    private val lockedWithLink = rx(
+        """\b((account|card|sim|id|wallet|profile)( has| have)? (been |is |was )?(temporarily |permanently )?(blocked|locked|restricted|deactivated|disabled|closed)|(we('ve| have)|has|have) (temporarily )?(locked|blocked|restricted|limited|disabled|deactivated) your)\b"""
+    )
+    private val pr02 = Rule { ctx ->
+        val spans = ctx.find(threats) + (if (ctx.hasLink) ctx.find(lockedWithLink) else emptyList())
+        spans.takeIf { it.isNotEmpty() }
+    }
     private val pr03 = anyOf(
         rx(
-            """\b(you('ve| have)? (won|been selected)|winner|congratulations|claim (your|the) (prize|reward|gift|refund|money|funds)|(was|were|has been|have been|been) awarded|awarded (a|an|you)|guaranteed (a )?(prize|award|cash)|(bonus|caller) prize|won (a |an )?(guaranteed |free )?[$£€]?\d|free (gift|iphone|ipad|reward|money)|unclaimed (refund|funds|prize|money)|cash prize|lottery|jackpot|eligible for (a|your) (refund|rebate|payment|grant)|tax refund|you('re| are) owed|(loan|debt) (forgiveness|relief|cancel+ation)|eligible for (forgiveness|relief|compensation|a (loan|grant|settlement)))\b"""
+            """\b(you('ve| have)? (won|been selected)|winner|congratulations|claim (your|the) (prize|reward|gift|refund|money|funds)|(was|were|has been|have been|been) awarded|awarded (a|an|you)|guaranteed (a )?(prize|award|cash)|(bonus|caller) prize|won (a |an )?(guaranteed |free )?[$£€]?\d|free (gift|iphone|ipad|reward|money)|unclaimed (refund|funds|prize|money)|cash prize|lottery|jackpot|eligible for (a|your) (refund|rebate|payment|grant)|tax refund|you('re| are) owed|(loan|debt) (forgiveness|relief|cancel+ation)|eligible for (forgiveness|relief|compensation|a (loan|grant|settlement))|(convert|redeem|cash) (your |the )?([a-z]+ )?points? (in|into|to|for|as) cash)\b"""
         ),
     )
     private val newNumber =
@@ -174,19 +184,31 @@ object Rules {
     // Pretending
     private val bank =
         rx(
-            """\b(td|bank|banking|rbc|royal bank|td bank|td canada trust|scotia ?bank|bmo|cibc|desjardins|tangerine|simplii|national bank|chase|wells fargo|bank of america|bofa|citi ?bank|capital one|hsbc|us bank|visa|mastercard|amex|american express|paypal|credit card|debit card|online banking)\b"""
+            """\b(td|bank|banking|rbc|royal bank|td bank|td canada trust|scotia ?bank|bmo|cibc|desjardins|tangerine|simplii|national bank|chase|wells fargo|bank of america|bofa|citi ?bank|capital one|hsbc|us bank|visa|mastercard|amex|american express|paypal|credit card|debit card|online banking""" +
+                // Words only banks use, and big banks abroad whose fakes reach Canadian phones too.
+                """|net ?banking|atm card|a/c|kyc|pan ?card|aadhaa?r|sbi|yono|hdfc|icici|kotak|indusind|pnb|barclays|lloyds|natwest|santander|monzo|commbank|westpac|nedbank|absa|maybank)\b"""
         )
     private val pt01 = whenAlso(bank) { problemOrAction(it) }
     private val taxAgency =
         rx(
-            """\b(cra|canada revenue( agency)?|irs|internal revenue( service)?|hmrc|tax (office|agency|department|authority)|revenue agency|service canada|social insurance|sin number|social security|ssa)\b"""
+            """\b(cra|canada revenue( agency)?|irs|internal revenue( service)?|hmrc|tax (office|agency|department|authority)|revenue agency|service canada|social insurance|sin number|social security|ssa""" +
+                """|ato|australian taxation( office)?|income ?tax (department|refund|return)|hm revenue|my ?gov)\b"""
         )
     private val pt02 = whenAlso(taxAgency) { it.has(problem) || it.has(payVerb) || it.hasContactRoute || it.has(pr03Words) }
     private val pr03Words = rx("""\b(refund|rebate|benefit|credit|grant|payment)\b""")
     private val courier =
-        rx("""\b(canada post|postes canada|usps|ups|fedex|dhl|purolator|royal mail|parcel|package|shipment|courier|delivery)\b""")
+        rx(
+            """\b(canada post|postes canada|usps|ups|fedex|dhl|purolator|royal mail|parcel|package|shipment|courier|delivery""" +
+                """|auspost|australia post|evri|hermes|yodel|parcelforce|india post|speed post|postnl|dpd|gls|correos|aramex|an post|nz post|la poste|postal service|us-?postal)\b"""
+        )
     private val pt03 = whenAlso(courier) {
-        it.has(rx("""\b(held|on hold|unable to deliver|could not be delivered|failed delivery|delivery (failed|attempt)|missed delivery|redeliver\w*|re-?schedule|address (is )?(incomplete|incorrect|invalid|unclear)|customs|fee|pay|update (your )?(address|details))\b""")) &&
+        it.has(
+            rx(
+                """\b(held|on hold|unable to deliver|could not be delivered|failed delivery|delivery (failed|attempt)|missed delivery|redeliver\w*|re-?schedule|address (is )?(incomplete|incorrect|invalid|unclear)|customs|fee|pay|update (your )?(address|details)""" +
+                    """|(cannot|can'?t|couldn'?t|unable to) be delivered|(incomplete|incorrect|invalid|wrong|insufficient|unclear) (street |house |door |shipping |delivery )?(address|information)""" +
+                    """|(re-?)?confirm (your )?(delivery |shipping )?(address|details)|returned to (the )?(warehouse|sender|depot))\b"""
+            )
+        ) &&
             (it.hasLink || it.has(payVerb) || it.has(installApp))
     }
     private val installApp = rx("""\b((download|install) (this|the|our|an?) [\w ]{0,20}\b(app|apk|application)|\.apk\b)""")
@@ -229,20 +251,22 @@ object Rules {
         )
     private val pt08 =
         whenAlso(utility) {
-            it.has(rx("""\b(disconnect\w*|shut ?off|cut off|overdue|unpaid|past due|final notice)\b""")) && (it.has(payVerb) || it.hasContactRoute)
+            it.has(rx("""\b(disconnect\w*|shut ?off|cut off|will be cut|overdue|unpaid|past due|final notice|bill (was |is )?not (updated?|paid))\b""")) &&
+                (it.has(payVerb) || it.hasContactRoute || it.has(rx("""\b(call|contact)\b""")))
         }
     private val subscription =
         rx("""\b(netflix|amazon|prime|disney\+?|spotify|apple (id|music|tv)|itunes|hulu|crave|youtube premium|subscription|membership|geek squad|norton|mcafee|protection plan)\b""")
     private val pt09 = whenAlso(subscription) {
-        it.has(rx("""\b(payment (failed|declined|issue|problem|unsuccessful)|update (your )?(payment|billing|card)|suspend\w*|expired|on hold|unusual (sign-?in|activity)|locked|verify (your )?(account|identity|payment)|(will be|has been) (cancel+ed|suspended|paused)|(auto-?)?renewed for|to cancel)\b""")) &&
+        it.has(rx("""\b(payment (failed|declined|issue|problem|unsuccessful)|update (your )?(payment|billing|card)|suspend\w*|expired|on hold|unusual (sign-?in|activity)|locked|verify (your )?(account|identity|payment)|(will be|has been) (cancel+ed|suspended|paused)|(auto-?)?renewed for|to cancel|(about|due|going) to (be )?(locked|suspended|expire))\b""")) &&
             (it.hasLink || it.has(actionAsk))
     }
     private val carrier =
         rx(
-            """\b(rogers|bell|telus|fido|koodo|virgin( plus| mobile)|freedom mobile|chatr|public mobile|verizon|at&t|at ?and ?t|t-?mobile|sprint|your carrier|sim card|your (phone|mobile|wireless) (plan|service|account|bill))\b"""
+            """\b(rogers|bell|telus|fido|koodo|virgin( plus| mobile)|freedom mobile|chatr|public mobile|verizon|at&t|at ?and ?t|t-?mobile|sprint|your carrier|sim card|your (phone|mobile|wireless) (plan|service|account|bill)""" +
+                """|your sim|sim (kyc|will|has|is)|jio|airtel|bsnl|vodafone|telstra|optus|your (mobile )?number (has been|will be))\b"""
         )
     private val pt10 = whenAlso(carrier) {
-        it.has(rx("""\b(deactivat\w*|suspend\w*|block\w*|disconnect\w*|port(ed|ing)? out|reward points?|points? (expire|expiring)|verify|confirm|unpaid|overdue|bill (is )?due|upgrad\w*)\b""")) && (it.hasContactRoute || it.has(actionAsk))
+        it.has(rx("""\b(deactivat\w*|suspend\w*|block\w*|disconnect\w*|port(ed|ing)? out|reward points?|points? (expire|expiring)|verify|confirm|unpaid|overdue|bill (is )?due|upgrad\w*|kyc|clos(e|ed)|expired)\b""")) && (it.hasContactRoute || it.has(actionAsk))
     }
     private val jobCue =
         rx(
