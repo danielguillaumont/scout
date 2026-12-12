@@ -1,0 +1,52 @@
+# Hosting kennel (the link server)
+
+`kennel` runs on **Google Cloud Run** in the Scout Firebase project (`scout-26fec`), region
+`us-central1`. GitHub Actions deploys it ([deploy-kennel.yml](../.github/workflows/deploy-kennel.yml))
+whenever the server code changes on `main`, and you can run it by hand from the Actions tab.
+
+## Keeping the bill near zero
+
+| Limit | Why |
+|---|---|
+| At most **1** instance | Heavy traffic gets "busy" answers instead of more servers and a bigger bill. |
+| **0** instances when idle | Nothing runs, and nothing is billed, when nobody is checking links. |
+| CPU only during requests | Billed only while a link is actually being followed. |
+| 512 MB memory, 30 s timeout | The smallest size that runs the server comfortably. |
+| 16 requests at a time, 30 a minute per phone | kennel's own limits, inside that one instance. |
+| Only the 2 newest images kept | Stays inside Artifact Registry's free storage. |
+| Budget alert at CA$5 | Emails the account owner at 50%, 90% and 100%. A budget **warns**; it doesn't stop charges. The limits above are what keep the cost down. |
+
+At Scout's size this should stay inside Cloud Run's monthly free allowance. Check
+**Firebase console → Usage and billing** to see the actual cost.
+
+Cold starts: with no instance running, the first link check after a quiet spell takes a few
+seconds longer while the server starts. The app shows the on-phone answer first, so nobody waits on it.
+
+## Security
+
+- No keys: GitHub Actions signs in with **Workload Identity Federation**, which accepts only this
+  repository's `main` branch. There is no service-account key to leak.
+- The deployer account can deploy Cloud Run and push images, nothing else.
+- The server runs as `kennel-runtime`, an account with no permissions at all.
+- The server keeps no URLs: logs have a salted hash, and the salt is random each time it starts.
+
+## One-time setup (already done for scout-26fec)
+
+1. Put the Firebase project on the Blaze plan, with a budget.
+2. In Google Cloud Shell:
+
+   ```sh
+   git clone https://github.com/danielguillaumont/scout && cd scout
+   bash kennel/deploy/setup-gcp.sh scout-26fec danielguillaumont/scout
+   ```
+
+3. Set the five repository variables it prints (`gh variable set NAME --body VALUE`).
+4. Run **Deploy kennel** from the Actions tab.
+
+## Turning it off
+
+```sh
+gcloud run services delete kennel --region us-central1
+```
+
+The app keeps working without it: links are then checked on the phone only.
