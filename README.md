@@ -79,14 +79,15 @@ flowchart LR
 
 | Check | Result |
 |---|---|
-| Engine tests (rules, normaliser, links, scoring, 150+ real-world fixtures) | 177 passing |
+| Engine tests (rules, normaliser, links, scoring, 150+ real-world fixtures) | 185 passing |
 | False alarms on the [Tranco](https://tranco-list.eu/) top 1,000 websites | **0** |
 | Daily Walk messages where the game and the checker disagree | 0 of 60 (2 need the server and are named in the test) |
 | `kennel` attack tests: cloud metadata, private ranges, IPv6 tricks, DNS rebinding, `file://`, redirect loops, huge and slow pages | 29 passing |
 | App tests, including a grade-6 reading level for every string Scout says | 35 passing |
 | `kennel` Docker image: builds, runs read-only, refuses the cloud metadata address, keeps URLs out of its logs | Checked on every change |
 | Minified (R8) release build | Built on every change |
-| Trained model vs. hand-tuned weights | Pipeline ready ([training/](training)); waiting on a public dataset for held-out numbers |
+| False alarms on 911 held-out real texts (UCI SMS Spam Collection) | 0 ([EVAL.md](EVAL.md)) |
+| Trained model vs. hand-tuned weights | Not shipped: it fails the ship check ([EVAL.md](EVAL.md)) |
 
 Run them all with `./gradlew check`.
 
@@ -130,7 +131,7 @@ You need JDK 17+ and the Android SDK.
 - [x] **M5** What to do now, emergency flow, my person, Simple mode
 - [x] **M7** `kennel`, the link-following server
 - [x] **M8** Daily Walk and Field Guide
-- [ ] **M6** A small trained model, with measured precision and recall in `EVAL.md` *(pipeline and loader built; needs a public dataset)*
+- [ ] **M6** A small trained model, with measured precision and recall in `EVAL.md` *(pipeline, loader and held-out numbers done; the trained model doesn't beat the hand-tuned one yet, so it isn't shipped)*
 - [ ] **M9** On Watch: opt-in checking of incoming notifications *(built; waiting for an on-device test)*
 - [ ] **M10** Family alerts: end-to-end encrypted, never including the message
 - [ ] **M11** Play Store release *(done: privacy policy, Data safety draft, Quick Settings tile, release signing and workflow, store text. Left: signing key, device tests, store screenshots)*

@@ -19,6 +19,13 @@ class FixtureTest {
     private data class Case(val text: String, val verdict: Verdict, val flags: Set<String> = emptySet(), val notFlags: Set<String> = emptySet())
 
     private val scams = listOf(
+        // Prize you never entered for, claimed by calling or texting.
+        Case(
+            "URGENT! Your mobile number was awarded a \$2,000 bonus prize. This is our 2nd attempt to contact you. Call 1-888-555-0142 to claim.",
+            LIKELY_SCAM,
+            setOf("PR01", "PR03")
+        ),
+        Case("WINNER! You have been selected for a guaranteed cash prize of \$1,500. Call 1-866-555-0110 within 24 hours to claim your prize.", LIKELY_SCAM),
         Case(
             "CRA FINAL NOTICE: you owe \$1,842 in back taxes. Pay within 24 hrs with Apple gift cards or a warrant will be issued for your arrest.",
             LIKELY_SCAM,
@@ -191,6 +198,8 @@ class FixtureTest {
     )
 
     private val suspicious = listOf(
+        Case("You have won \$5,000 cash! To claim, call 1-877-555-0123.", BE_CAREFUL, setOf("PR03")),
+        Case("Your number was picked in our monthly draw and you've won an iPhone 16. To collect it, reply with your name and address.", BE_CAREFUL),
         Case(
             "Hi! Sorry, wrong number. Is this Emily? It's Anna from yoga. Anyway you seem nice, where are you from?",
             BE_CAREFUL,
@@ -221,6 +230,10 @@ class FixtureTest {
     )
 
     private val legit = listOf(
+        Case("Congrats, you won the office pool! Come grab your \$40 from my desk.", NO_RED_FLAGS),
+        Case("Hi Sam, you won the raffle at the school fair! Reply with a good time to pick up your basket.", NO_RED_FLAGS),
+        Case("Congratulations Jordan, you've been awarded the 2027 Merit Scholarship. Your advisor will email the details.", NO_RED_FLAGS),
+        Case("We won! 3-1 in overtime. Call me after, I'm buying wings to celebrate.", NO_RED_FLAGS),
         Case(
             "Your verification code is 482913. It expires in 10 minutes. Don't share this code with anyone.",
             NO_RED_FLAGS,

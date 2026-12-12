@@ -4,6 +4,19 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Detection
+- Catches "You've won! To claim, call ..." prize texts, including "2nd attempt to contact you".
+  Real "you won the raffle" and scholarship messages stay clean.
+- First held-out numbers, on the public UCI SMS Spam Collection: no false alarms on 911 real
+  messages, and Be careful or higher on 14% of its spam (up from 9%), most of which is marketing
+  rather than scams. See [EVAL.md](EVAL.md).
+
+### Training
+- The trained model can no longer flag a message with no red flags (bias capped).
+- `pipeline.py` has a ship check: `--install` refuses a model that is worse anywhere than the
+  hand-tuned scorer. `--report` copies EVAL.md to the repo root. Today's model fails the check, so
+  the app keeps the hand-tuned scorer.
+
 ## [0.9.0] - 2026-12-11
 
 First public pre-release.
