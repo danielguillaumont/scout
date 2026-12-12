@@ -27,6 +27,17 @@ val signing: Map<String, String>? = run {
     if (values.values.all { it != null }) values.mapValues { it.value!! } else null
 }
 
+/**
+ * Preview builds ("Scout Preview") are for testing on a real phone. GitHub builds one on every
+ * change to main and posts it at releases/preview. The preview key only makes each new preview
+ * install over the last one; it is not the release key. See docs/TESTING.md.
+ */
+val previewSigning: Map<String, String>? = run {
+    val file = System.getenv("SCOUT_PREVIEW_KEYSTORE")?.takeIf { it.isNotBlank() }
+    val password = System.getenv("SCOUT_PREVIEW_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
+    if (file != null && password != null) mapOf("storeFile" to file, "password" to password) else null
+}
+
 android {
     namespace = "io.github.danielguillaumont.scout"
     compileSdk = 36
@@ -49,6 +60,14 @@ android {
                 keyPassword = signing.getValue("keyPassword")
             }
         }
+        if (previewSigning != null) {
+            create("preview") {
+                storeFile = file(previewSigning.getValue("storeFile"))
+                storePassword = previewSigning.getValue("password")
+                keyAlias = "preview"
+                keyPassword = previewSigning.getValue("password")
+            }
+        }
     }
 
     buildTypes {
@@ -63,6 +82,15 @@ android {
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // The release build, as "Scout Preview", installable next to the real app. Without the
+        // preview key (a developer's machine) it falls back to the debug key.
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview." + (System.getenv("GITHUB_RUN_NUMBER") ?: "local")
+            signingConfig = signingConfigs.findByName("preview") ?: signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
         }
     }
 
