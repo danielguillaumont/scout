@@ -39,5 +39,17 @@ reasons. Until a model passes, the app keeps `heuristic-v1`.
 The bias is capped at -3.0, the hand-tuned value, so a message with no red flags still gets "No red
 flags found".
 
+## Datasets
+
+| ID | What | Size | Licence |
+|---|---|---|---|
+| `uci-sms` | SMS Spam Collection, about 2011, mostly UK: 4,800 real messages and 750 spam | 200 KB | CC BY 4.0 |
+| `imc25-smishing` | Smishing texts people reported publicly, mostly 2019-2023 (IMC 2025 study); English only, marketing left out | 9.5 MB | CC BY 4.0 |
+
+The 2011 set's real messages are the false-alarm check. The recent set is scams only, so it
+measures recall on today's scams: bank and KYC texts, parcels, tax refunds, phone companies. Its
+links, numbers and names were replaced with tags such as `<URL>`; `fill_placeholders()` puts back
+plain values, so Scout gets no help from the filling. Details and caveats in each entry's `caveat`.
+
 Adding a dataset: add an entry to `sources.json` (with its licence) and, if it's a new format, a
 reader in `public_rows()`.

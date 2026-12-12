@@ -11,6 +11,17 @@
       "format": "tsv-ham-spam",
       "file": "SMSSpamCollection",
       "caveat": "Collected around 2011, mostly UK. 'Spam' includes marketing, not only scams, and few messages have links."
+    },
+    {
+      "id": "imc25-smishing",
+      "name": "Smishing Dataset (Fishing for Smishing, IMC 2025)",
+      "url": "https://raw.githubusercontent.com/reportsmishing/Smishing-Dataset-IMC25/main/dataset/final_dataset_output.csv",
+      "licence": "CC BY 4.0",
+      "cite": "Agarwal, A., Papasavva, A., Suarez-Tangil, G. & Vasek, M. (2025). Fishing for Smishing: Understanding SMS Phishing Infrastructure and Strategies by Mining Public User Reports. ACM IMC '25. https://doi.org/10.1145/3730567.3764431 Data: https://github.com/reportsmishing/Smishing-Dataset-IMC25",
+      "approx_size": "about 9.5 MB",
+      "format": "csv-imc25",
+      "file": "final_dataset_output.csv",
+      "caveat": "Scam texts only, reported publicly by people who received them; many languages, English kept. Links, phone numbers and names were replaced with placeholders such as <URL>, so the pipeline fills them in neutrally and Scout's link checks see an ordinary website. Many reports are Indian bank and KYC texts."
     }
   ]
 }
