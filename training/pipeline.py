@@ -510,7 +510,7 @@ def main() -> None:
         r.model_verdict = f["verdict"]
         r.model_score = f["score"]
         r.override = f["override"]
-        if not r.override:
+        if not r.override and not f.get("capped"):
             z = model["bias"] + sum(model["weights"].get(x, 0.0) for x in features(r.flags, r.links > 0))
             parity = max(parity, abs(sigmoid(z) - f["score"]))
             checked += 1

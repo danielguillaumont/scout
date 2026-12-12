@@ -40,6 +40,8 @@ private data class FeatureRow(
     val links: Int,
     /** True when an "always a scam" combination decided the verdict, not the score. */
     val override: Boolean,
+    /** True when every link went to the real company, so "Likely scam" was shown as "Be careful". */
+    val capped: Boolean = false,
 )
 
 fun main(argv: Array<String>) {
@@ -62,7 +64,7 @@ fun main(argv: Array<String>) {
                 val row = json.decodeFromString(InputRow.serializer(), line)
                 val a = engine.analyze(row.text)
                 val flags = RedFlags.all.associate { f -> f.id to if (a.hasFlag(f.id)) 1 else 0 }
-                println(json.encodeToString(FeatureRow.serializer(), FeatureRow(row.id, flags, a.verdict.name, a.score, a.links.size, a.overrideReason != null)))
+                println(json.encodeToString(FeatureRow.serializer(), FeatureRow(row.id, flags, a.verdict.name, a.score, a.links.size, a.overrideReason != null, a.capReason != null)))
             }
         }
         args.isNotEmpty() -> {

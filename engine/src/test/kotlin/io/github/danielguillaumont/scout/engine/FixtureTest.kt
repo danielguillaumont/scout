@@ -195,6 +195,8 @@ class FixtureTest {
         Case("USPS: Your package could not be delivered due to an incomplete address. Update it within 12 hours: https://usps-addressfix.com", LIKELY_SCAM),
         Case("PayPal: We noticed unusual activity. Your account has been limited. Log in to restore access: https://paypal.com.secure-login.verify-id.ru", LIKELY_SCAM),
         Case("Apple ID: Your Apple ID was used to sign in on a new device in Russia. If this wasn't you, verify your identity now: https://appleid-verify-support.com", LIKELY_SCAM),
+        // A real website plus a number to call: the number is the trap, so no "official link" cap.
+        Case("RBC: Your account is locked due to suspicious activity. Call 416-555-0142 immediately or visit rbc.com to restore access.", LIKELY_SCAM),
         // Recent smishing, in the style of public reports from 2019-2023 (training/sources.json, imc25-smishing).
         Case("Dear customer, your SBI account will be blocked today. Please update your PAN card here: https://sbi-kyc-update.com/x", LIKELY_SCAM, setOf("PT01", "PR02")),
         Case("ATO: You are eligible for a tax refund of \$412.50. Update your details to receive it at https://refund-portal.com/claim", LIKELY_SCAM, setOf("PT02")),
@@ -237,6 +239,8 @@ class FixtureTest {
         // Recent delivery and utility smishing. The text alone can't prove these are fake, so "check first".
         Case("Canada Post: Your parcel cannot be delivered due to an incomplete address. Please confirm your address: https://cp-parcel-info.com/a1", BE_CAREFUL, setOf("PT03")),
         Case("Auspost: Your parcel was returned to the warehouse. Please confirm your delivery address: https://parcel-help.com/a", BE_CAREFUL, setOf("PT03")),
+        // Every link goes to the company's real site and there's no number or reply: worth checking, not a likely scam.
+        Case("Bell: Your account is suspended for non-payment. Pay now at bell.ca/pay to restore service.", BE_CAREFUL, setOf("PT10")),
         // A threat plus a link to tap, even when the text doesn't say who it's from.
         Case("Your account may be suspended. Please complete verification: https://acct-verify-now.com/x", BE_CAREFUL, setOf("PR02")),
         Case("From Three: We failed to take your bill. Pay via https://three-billing.com/p or services will be suspended.", BE_CAREFUL, setOf("PR02")),

@@ -70,9 +70,11 @@ class ScoutEngine(
         val z = scorer.logit(hitList, ctx)
         val score = Verdicts.sigmoid(z)
         val overrideReason = Verdicts.override(hits.keys) ?: brandMismatch(ruleText.text, links)
+        val capReason = if (overrideReason == null && score >= Verdicts.SCAM_THRESHOLD) Verdicts.cap(hitList, ctx) else null
 
         val verdict = when {
             overrideReason != null -> Verdict.LIKELY_SCAM
+            capReason != null -> Verdict.BE_CAREFUL
             score >= Verdicts.SCAM_THRESHOLD -> Verdict.LIKELY_SCAM
             score >= Verdicts.CAREFUL_THRESHOLD -> Verdict.BE_CAREFUL
             hitList.any { it.flag.strength == Strength.STRONG } -> Verdict.BE_CAREFUL
@@ -86,10 +88,15 @@ class ScoutEngine(
         return Analysis(
             input = text,
             verdict = verdict,
-            score = if (overrideReason != null) maxOf(score, Verdicts.SCAM_THRESHOLD) else score,
+            score = when {
+                overrideReason != null -> maxOf(score, Verdicts.SCAM_THRESHOLD)
+                capReason != null -> Verdicts.CAPPED_SCORE
+                else -> score
+            },
             hits = ranked,
             links = links,
             overrideReason = overrideReason,
+            capReason = capReason,
             engineVersion = "$VERSION+${scorer.name}",
         )
     }
