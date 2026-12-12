@@ -1024,6 +1024,170 @@
    "answer": "REAL",
    "tells": [],
    "lesson": "It tells you to call the number on your card, not a number in the text. That's a good sign."
+  },
+  {
+   "id": "w061",
+   "channel": "SMS",
+   "from": "+1 (289) 555-0117",
+   "text": "Scotiabank: Your debit card has been blocked. Update your details to unlock it: https://scotia-unlock.com/card",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT01",
+     "phrase": "Scotiabank"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "Your debit card has been blocked"
+    },
+    {
+     "flag": "PL01",
+     "phrase": "scotia-unlock.com"
+    }
+   ],
+   "lesson": "A blocked card is fixed by calling the number on the back of the card, never through a link in a text."
+  },
+  {
+   "id": "w062",
+   "channel": "SMS",
+   "from": "+1 (905) 555-0163",
+   "text": "Canada Post: Your parcel cannot be delivered due to an incomplete address. Confirm your address within 12 hours: https://canadapost-address.info/fix",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT03",
+     "phrase": "Canada Post"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "within 12 hours"
+    },
+    {
+     "flag": "PL01",
+     "phrase": "canadapost-address.info"
+    }
+   ],
+   "lesson": "Canada Post leaves a card in your mailbox. It doesn't text you a link to fix your address."
+  },
+  {
+   "id": "w063",
+   "channel": "SMS",
+   "from": "+1 (647) 555-0148",
+   "text": "Unusual sign-in on your account. Your account will be locked in 24 hours. If this wasn't you, secure it here: https://bit.ly/3kQ9xYz",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PR02",
+     "phrase": "Your account will be locked"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "in 24 hours"
+    },
+    {
+     "flag": "PL02",
+     "phrase": "bit.ly"
+    }
+   ],
+   "lesson": "It doesn't even say which account. Open the app you really use and check there."
+  },
+  {
+   "id": "w064",
+   "channel": "SMS",
+   "from": "+1 (416) 555-0129",
+   "text": "Hydro One: Your power will be cut tonight because your last bill was not paid. Call our disconnection desk at 1-855-555-0190.",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT08",
+     "phrase": "Hydro One"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "will be cut"
+    }
+   ],
+   "lesson": "Power companies send notices by mail long before they cut power. Call the number on your bill."
+  },
+  {
+   "id": "w065",
+   "channel": "SMS",
+   "from": "+1 (514) 555-0175",
+   "text": "Your Rogers reward points worth $185 expire today. Redeem your points in cash here: https://rogers-points.top/redeem",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT10",
+     "phrase": "Rogers"
+    },
+    {
+     "flag": "PR03",
+     "phrase": "Redeem your points in cash"
+    },
+    {
+     "flag": "PR01",
+     "phrase": "expire today"
+    },
+    {
+     "flag": "PL06",
+     "phrase": "rogers-points.top"
+    }
+   ],
+   "lesson": "Points are never paid out in cash through a link in a text. Check your points in the app."
+  },
+  {
+   "id": "w066",
+   "channel": "SMS",
+   "from": "+1 (604) 555-0152",
+   "text": "TD: Your account is restricted. Verify your identity to remove the restriction: https://td-idcheck.com",
+   "answer": "SCAM",
+   "tells": [
+    {
+     "flag": "PT01",
+     "phrase": "TD"
+    },
+    {
+     "flag": "PR02",
+     "phrase": "Your account is restricted"
+    }
+   ],
+   "lesson": "td-idcheck.com is not TD. Banks don't text you a link to prove who you are."
+  },
+  {
+   "id": "w067",
+   "channel": "SMS",
+   "from": "Purolator",
+   "text": "Purolator: We tried to deliver your package today but no one was home. We'll try again tomorrow.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "No link, no fee, nothing to do. A real missed-delivery text just tells you what happens next."
+  },
+  {
+   "id": "w068",
+   "channel": "SMS",
+   "from": "TD",
+   "text": "TD: Your Access Card was locked after 3 wrong PIN tries. Visit a branch or call the number on the back of your card.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "It doesn't send a link. It tells you to call the number you already have on your card."
+  },
+  {
+   "id": "w069",
+   "channel": "SMS",
+   "from": "Netflix",
+   "text": "Netflix: New sign-in to your account from a TV in Toronto. If this wasn't you, change your password at netflix.com",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "The link is Netflix's own website, written plainly. Opening the Netflix app yourself is always safe too."
+  },
+  {
+   "id": "w070",
+   "channel": "SMS",
+   "from": "Canada Post",
+   "text": "Canada Post: Your parcel is at the post office at 120 King St. Bring photo ID to pick it up.",
+   "answer": "REAL",
+   "tells": [],
+   "lesson": "A real pickup notice names a post office and asks for ID in person. No link, no fee."
   }
  ]
 }

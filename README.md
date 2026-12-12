@@ -108,7 +108,7 @@ Run them all with `./gradlew check` (and `./gradlew connectedDebugAndroidTest` w
 | [`engine-cli/`](engine-cli) | Command-line front end; `--jsonl` mode for batch scoring |
 | [`app/`](app) | Android app (Jetpack Compose, Material 3, Room, DataStore, ML Kit) |
 | [`kennel/`](kennel) | Ktor server that follows links safely ([how it stays safe](kennel/README.md)) |
-| [`content/walk/`](content/walk) | The 60 Daily Walk messages, as versioned JSON |
+| [`content/walk/`](content/walk) | The 70 Daily Walk messages, as versioned JSON |
 | [`training/`](training) | M6 pipeline: public data, MinHash split, trained scorer, `EVAL.md` (plain Python) |
 | [`docs/`](docs) | [Build plan](docs/PLAN.md), [brand book](docs/BRAND.md), [phone testing](docs/TESTING.md), [releasing](docs/RELEASING.md), [store listing](docs/store/LISTING.md), screenshots |
 

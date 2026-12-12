@@ -83,7 +83,7 @@ class ScoutViewModel(app: Application) : AndroidViewModel(app) {
     val wildCounts: StateFlow<Map<String, Int>> = scout.checks.wildCounts()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** The Walk's 60 scenarios, read once from assets. */
+    /** The Walk's scenarios (70), read once from assets. */
     val walkContent: WalkContent by lazy {
         getApplication<Application>().assets.open("walk/scenarios.json").bufferedReader().use { WalkContent.parse(it.readText()) }
     }

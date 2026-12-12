@@ -4,6 +4,14 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Daily Walk: today's scam texts
+- 10 new practice messages (70 in all), based on what the recent smishing data shows is common: a
+  blocked debit card, an "incomplete address" parcel, an account check that doesn't say which
+  account, a power cut threat, reward points "in cash" and a "restricted" bank account.
+- 4 of them are real look-alikes, so the lesson is the difference: a missed delivery with nothing
+  to tap, a locked card that says to call the number on the card, a sign-in notice that links to
+  the company's own site, and a parcel waiting at the post office.
+
 ### Real company links cap the verdict at "Be careful"
 - When every link goes to the real website of the company the text names, and there's no number to
   call, nothing to reply to and no risky way to pay, Scout says "Be careful", not "Likely scam", and
