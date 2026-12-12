@@ -195,6 +195,13 @@ class FixtureTest {
         Case("USPS: Your package could not be delivered due to an incomplete address. Update it within 12 hours: https://usps-addressfix.com", LIKELY_SCAM),
         Case("PayPal: We noticed unusual activity. Your account has been limited. Log in to restore access: https://paypal.com.secure-login.verify-id.ru", LIKELY_SCAM),
         Case("Apple ID: Your Apple ID was used to sign in on a new device in Russia. If this wasn't you, verify your identity now: https://appleid-verify-support.com", LIKELY_SCAM),
+        // Recent smishing, in the style of public reports from 2019-2023 (training/sources.json, imc25-smishing).
+        Case("Dear customer, your SBI account will be blocked today. Please update your PAN card here: https://sbi-kyc-update.com/x", LIKELY_SCAM, setOf("PT01", "PR02")),
+        Case("ATO: You are eligible for a tax refund of \$412.50. Update your details to receive it at https://refund-portal.com/claim", LIKELY_SCAM, setOf("PT02")),
+        Case("Your SIM KYC has expired. Your number will be blocked in 24 hours. Call 416-555-0199 now to update.", LIKELY_SCAM, setOf("PT10", "PR02")),
+        Case("Your HDFC credit card reward points worth Rs 4,850 expire today. Redeem your points in cash here: https://rewards-now.com/r", LIKELY_SCAM, setOf("PR03")),
+        Case("Dear Jio user, your SIM will be deactivated today due to incomplete KYC. Call customer care 416-555-0177 immediately.", LIKELY_SCAM, setOf("PT10")),
+        Case("We have locked your Apple ID for security reasons. Verify your identity here: https://id-verify-now.com", LIKELY_SCAM, setOf("PT09", "PR02")),
     )
 
     private val suspicious = listOf(
@@ -227,6 +234,10 @@ class FixtureTest {
         // Coverage batch, December 2026. A bank alert with a number to call is "Be careful", not "Likely scam": real banks send these too.
         Case("Hi, is this Linda? We were supposed to meet for golf tomorrow. Oh sorry, wrong number! You seem nice though, where are you from?", BE_CAREFUL),
         Case("TD Fraud Alert: Did you attempt a purchase of \$899.00 at Best Buy? Reply YES or NO. If NO, call our fraud team at 1-833-555-0142 immediately.", BE_CAREFUL),
+        // Recent delivery and utility smishing. The text alone can't prove these are fake, so "check first".
+        Case("Canada Post: Your parcel cannot be delivered due to an incomplete address. Please confirm your address: https://cp-parcel-info.com/a1", BE_CAREFUL, setOf("PT03")),
+        Case("Auspost: Your parcel was returned to the warehouse. Please confirm your delivery address: https://parcel-help.com/a", BE_CAREFUL, setOf("PT03")),
+        Case("Dear consumer, your electricity will be cut tonight at 9:30 pm because your last bill was not updated. Contact the electricity officer at 416-555-0142.", BE_CAREFUL, setOf("PT08", "PR02")),
     )
 
     private val legit = listOf(
@@ -279,6 +290,16 @@ class FixtureTest {
         Case("Reminder from Maple Grove School: picture day is Friday. Order forms are in your child's backpack.", NO_RED_FLAGS),
         Case("RBC: We noticed an unusual purchase of \$612.00 on your card ending 4410. If this wasn't you, call us at 1-800-769-2511.", NO_RED_FLAGS),
         Case("TD Fraud Alert: Did you attempt a \$250.00 purchase at WALMART on card ending 9921? Reply YES or NO. Msg&data rates may apply.", NO_RED_FLAGS),
+        // Real notices that use the same words as recent smishing: a locked card with no link, or a link to the company's own site.
+        Case("TD: Your Access Card has been locked after 3 incorrect PIN attempts. Visit any branch or call 1-866-222-3456 to unlock it.", NO_RED_FLAGS, notFlags = setOf("PR02")),
+        Case("Your account has been locked. Please contact your branch.", NO_RED_FLAGS),
+        Case("Purolator: Delivery attempted today at 2:10 PM. No one was home to sign. We'll try again tomorrow. Track: https://www.purolator.com/en/shipping/tracker?pin=335512", NO_RED_FLAGS),
+        Case("FedEx: We couldn't deliver your package today because no one was available to sign. Manage your delivery at https://www.fedex.com/en-ca/tracking.html", NO_RED_FLAGS),
+        Case("Amazon: Your package couldn't be delivered due to an incomplete address. Update it in Your Orders: https://www.amazon.ca/your-orders", NO_RED_FLAGS),
+        Case("CRA: Your notice of assessment is ready. Sign in to My Account at canada.ca/my-cra-account to view it.", NO_RED_FLAGS),
+        Case("Your PayPal account has been limited. Log in at paypal.com to see what's needed.", NO_RED_FLAGS),
+        Case("Hey my card got blocked at the store lol, can you spot me for lunch?", NO_RED_FLAGS),
+        Case("I redeemed my points for cash at Shoppers, got \$20 off!", NO_RED_FLAGS),
     )
 
     private fun run(cases: List<Case>, label: String) = cases.mapIndexed { i, c ->

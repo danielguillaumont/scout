@@ -4,6 +4,20 @@ All notable changes to Scout. Versions follow [Semantic Versioning](https://semv
 
 ## [Unreleased]
 
+### Catches more of today's scam texts
+- New test set: 14,000 English smishing texts that people reported publicly, mostly 2019-2023
+  (Agarwal et al., IMC 2025, CC BY 4.0). It stays on the developer's machine; EVAL.md has the numbers.
+- On its held-out part, "Likely scam" went from 4.7% to 20.4% and any warning from 20.2% to 36.9%,
+  with no new false alarms on the 4,500 real messages of the 2011 set.
+- Rules now know "your account will be blocked", "update your KYC / PAN card", "cannot be delivered
+  due to an incomplete address", "returned to the warehouse", "redeem your points in cash", and the
+  ATO, Auspost, Jio, Airtel, SBI, HDFC and other big names abroad whose fakes reach Canadian phones.
+- "Your card has been locked" only counts as a threat when the text also has a link: real banks
+  send that with a number to call.
+- A link to the real website of the company the text names no longer adds suspicion: a genuine
+  CRA, PayPal, FedEx or Amazon notice that links to its own site now gets "No red flags".
+- 18 new fixtures (9 scams, 9 real notices that use the same words), also run with the rule pack.
+
 ### Accessibility
 - The emulator tests run Google's Accessibility Test Framework (latest checks, warnings fail too)
   on the whole screen at every tap: tap target size, screen-reader labels, text contrast. A canary
