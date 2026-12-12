@@ -96,6 +96,24 @@ out for). Both need internet.
 - [ ] On either: **Leave**. The other phone gets a notification and the person disappears.
 - [ ] Scanning the same code again after pairing, or after 10 minutes, says it ran out.
 
+### 6. New scam rules and today's scam texts (3 min)
+
+- [ ] **Settings:** the version line at the bottom ends in **rules 2**. That means the phone downloaded
+      and checked the signed rule pack. If it says no rules, close and reopen Scout with internet on, then
+      look again.
+- [ ] Check this. You should get **Be careful**, with the red flag **Account check by link**. This one
+      comes from the rule pack, so it shows only once the version line says **rules 2**:
+      `We detected unusual activity on your account. Verify your identity here: https://acct-check.com/v`
+- [ ] Check this. You should get **Likely scam**:
+      `Dear customer, your SBI account will be blocked today. Please update your PAN card here: https://sbi-kyc-update.com/x`
+- [ ] Check this. You should get **Be careful**:
+      `Canada Post: Your parcel cannot be delivered due to an incomplete address. Please confirm your address: https://cp-parcel-info.com/a1`
+- [ ] Check this. You should get **Be careful** (not Likely scam), with a line under the answer saying the
+      link goes to Bell's real website:
+      `Bell: Your account is suspended for non-payment. Pay now at bell.ca/pay to restore service.`
+- [ ] Check this. You should get **No red flags found**, because the link is TD's own website:
+      `TD: We noticed unusual activity on your account. Review it at https://www.td.com/ca/en/personal-banking`
+
 ## Reporting what you find
 
 Open an issue on GitHub, or just send a screenshot and a line about what you expected. Say which
