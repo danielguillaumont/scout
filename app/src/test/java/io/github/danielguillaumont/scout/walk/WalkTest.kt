@@ -16,7 +16,7 @@ class WalkTest {
     }
 
     @Test
-    fun `about 60 scenarios with unique ids`() {
+    fun `at least 55 scenarios with unique ids`() {
         assertTrue(content.scenarios.size >= 55)
         assertEquals(content.scenarios.size, content.scenarios.map { it.id }.toSet().size)
     }
